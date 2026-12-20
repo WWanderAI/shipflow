@@ -357,6 +357,34 @@ function hasValidApiKey(req) {
   return false;
 }
 
+async function sendOtpEmail(toEmail, code, mode) {
+  const apiKey = process.env.RESEND_API_KEY || '';
+  if (!apiKey) return { sent: false, reason: 'RESEND_API_KEY not set' };
+  const from = process.env.RESEND_FROM || 'ShipFlow <onboarding@resend.dev>';
+  const subject = mode === 'register' ? `Код подтверждения регистрации ShipFlow: ${code}` : `Код входа в ShipFlow: ${code}`;
+  const html = `<div style="font-family:system-ui,sans-serif;background:#02050c;color:#e2e8f0;padding:28px;border-radius:12px;max-width:440px">
+    <h2 style="margin:0 0 8px;color:#fff">ShipFlow</h2>
+    <p style="margin:0 0 18px;color:#94a3b8;font-size:14px">Ваш 6-значный код подтверждения:</p>
+    <div style="font-size:32px;font-weight:700;letter-spacing:0.25em;color:#60a5fa;background:#050a14;border:1px solid #1e3a8a;border-radius:10px;padding:16px;text-align:center">${code}</div>
+    <p style="margin:16px 0 0;color:#64748b;font-size:12px">Код действует 10 минут. Если вы не запрашивали вход, просто проигнорируйте это письмо.</p>
+  </div>`;
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: [toEmail], subject, html })
+    });
+    if (!res.ok) {
+      console.error('Resend error:', res.status, await res.text());
+      return { sent: false, reason: `HTTP ${res.status}` };
+    }
+    return { sent: true };
+  } catch (err) {
+    console.error('Resend fetch error:', err.message);
+    return { sent: false, reason: err.message };
+  }
+}
+
 function writeDeploymentMultiFiles(depId, filesArr) {
   const dir = path.join(DEPLOYMENTS_DIR, depId);
   fs.mkdirSync(dir, { recursive: true });
@@ -525,7 +553,14 @@ const server = http.createServer(async (req, res) => {
         expiresAt: Date.now() + 10 * 60 * 1000
       };
       saveDB(db);
-      return sendJSON(res, 200, { step: 'verify', email, message: 'Код подтверждения сформирован.', devCode: process.env.RESEND_API_KEY ? undefined : code });
+      const mailRes = await sendOtpEmail(email, code, 'register');
+      return sendJSON(res, 200, {
+        step: 'verify',
+        email,
+        emailSent: mailRes.sent,
+        message: mailRes.sent ? 'Код отправлен на вашу электронную почту.' : 'Код сформирован.',
+        devCode: mailRes.sent ? undefined : code
+      });
     }
 
     if (pathname === '/api/auth/login' && method === 'POST') {
@@ -549,7 +584,15 @@ const server = http.createServer(async (req, res) => {
         expiresAt: Date.now() + 10 * 60 * 1000
       };
       saveDB(db);
-      return sendJSON(res, 200, { step: 'verify', email, message: 'Код подтверждения сформирован.', devCode: process.env.RESEND_API_KEY ? undefined : code });
+      const targetEmail = user.email || email;
+      const mailRes = await sendOtpEmail(targetEmail, code, 'login');
+      return sendJSON(res, 200, {
+        step: 'verify',
+        email,
+        emailSent: mailRes.sent,
+        message: mailRes.sent ? 'Код отправлен на вашу электронную почту.' : 'Код сформирован.',
+        devCode: mailRes.sent ? undefined : code
+      });
     }
 
     if (pathname === '/api/auth/verify' && method === 'POST') {
