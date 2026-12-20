@@ -252,11 +252,13 @@ function loadDB() {
       if (!Array.isArray(parsed.projects)) parsed.projects = [];
       if (!Array.isArray(parsed.deployments)) parsed.deployments = [];
       if (!Array.isArray(parsed.apiKeys)) parsed.apiKeys = [];
+      if (!Array.isArray(parsed.users)) parsed.users = [];
+      if (!parsed.sessions || typeof parsed.sessions !== 'object') parsed.sessions = {};
       if (!parsed.stores || typeof parsed.stores !== 'object') parsed.stores = {};
       return parsed;
     } catch {}
   }
-  const initial = { projects: [], deployments: [], apiKeys: [], stores: {} };
+  const initial = { projects: [], deployments: [], apiKeys: [], users: [], sessions: {}, stores: {} };
   saveDB(initial);
   return initial;
 }
@@ -304,6 +306,75 @@ function serveStaticFile(res, filePath) {
   return true;
 }
 
+function hashPassword(password, salt) {
+  const s = salt || crypto.randomBytes(16).toString('hex');
+  const h = crypto.scryptSync(String(password), s, 32).toString('hex');
+  return `${s}:${h}`;
+}
+
+function verifyPassword(password, stored) {
+  if (!stored || !stored.includes(':')) return false;
+  const [s, h] = stored.split(':');
+  const check = crypto.scryptSync(String(password), s, 32).toString('hex');
+  return crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(check, 'hex'));
+}
+
+function parseCookies(req) {
+  const raw = req.headers.cookie || '';
+  const out = {};
+  raw.split(';').forEach(part => {
+    const idx = part.indexOf('=');
+    if (idx > 0) {
+      out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  });
+  return out;
+}
+
+function getSessionUser(req) {
+  const cookies = parseCookies(req);
+  const sid = cookies.sf_session;
+  if (sid && db.sessions && db.sessions[sid]) {
+    const u = (db.users || []).find(x => x.id === db.sessions[sid].userId);
+    if (u) return { id: u.id, username: u.username, role: u.role || 'admin' };
+  }
+  return null;
+}
+
+function hasValidApiKey(req) {
+  const authHeader = String(req.headers.authorization || '');
+  if (!authHeader.startsWith('Bearer sf_live_')) return false;
+  const token = authHeader.slice(7).trim();
+  const hash = crypto.createHash('sha256').update(token).digest('hex');
+  const matched = (db.apiKeys || []).find(k => k.hash === hash);
+  if (matched) {
+    matched.requests = (matched.requests || 0) + 1;
+    matched.lastUsedAt = nowISO();
+    saveDB(db);
+    return true;
+  }
+  return false;
+}
+
+function writeDeploymentMultiFiles(depId, filesArr) {
+  const dir = path.join(DEPLOYMENTS_DIR, depId);
+  fs.mkdirSync(dir, { recursive: true });
+  let totalBytes = 0;
+  let indexHtml = '';
+  for (const f of filesArr) {
+    const safeRel = String(f.path || 'index.html').replace(/^\/+/, '').replace(/\.\./g, '');
+    if (!safeRel) continue;
+    const full = path.join(dir, safeRel);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    const content = String(f.content ?? '');
+    fs.writeFileSync(full, content, 'utf8');
+    totalBytes += Buffer.byteLength(content, 'utf8');
+    if (safeRel === 'index.html') indexHtml = content;
+  }
+  if (indexHtml) syncFileToSupabase(depId, indexHtml);
+  return { dir, sizeKb: +(totalBytes / 1024).toFixed(1) };
+}
+
 const server = http.createServer(async (req, res) => {
   const hostHeader = String(req.headers.host || '').split(':')[0].toLowerCase();
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -333,9 +404,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Live deployed sites: /sites/<slug>/
+  // Live deployed sites: /sites/<slug>/<optional-path>
   if (pathname.startsWith('/sites/')) {
-    const slug = pathname.split('/')[2];
+    const rest = pathname.slice('/sites/'.length);
+    const slashIdx = rest.indexOf('/');
+    const slug = slashIdx === -1 ? rest : rest.slice(0, slashIdx);
+    const rel = slashIdx === -1 ? 'index.html' : (rest.slice(slashIdx + 1) || 'index.html');
     const project = db.projects.find(p => p.slug === slug);
     if (!project) {
       res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -343,9 +417,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const depId = project.productionDeploymentId;
-    const file = path.join(DEPLOYMENTS_DIR, depId, 'index.html');
-    project.hits = (project.hits || 0) + 1;
-    saveDB(db);
+    const baseDir = path.join(DEPLOYMENTS_DIR, depId);
+    const file = path.join(baseDir, rel.replace(/\.\./g, ''));
+    if (rel === 'index.html') {
+      project.hits = (project.hits || 0) + 1;
+      saveDB(db);
+    }
     if (!serveStaticFile(res, file)) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Deployment files not found');
@@ -353,10 +430,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Preview deployment by ID: /deployments/<depId>/
+  // Preview deployment by ID: /deployments/<depId>/<optional-path>
   if (pathname.startsWith('/deployments/')) {
-    const depId = pathname.split('/')[2];
-    const file = path.join(DEPLOYMENTS_DIR, depId, 'index.html');
+    const rest = pathname.slice('/deployments/'.length);
+    const slashIdx = rest.indexOf('/');
+    const depId = slashIdx === -1 ? rest : rest.slice(0, slashIdx);
+    const rel = slashIdx === -1 ? 'index.html' : (rest.slice(slashIdx + 1) || 'index.html');
+    const file = path.join(DEPLOYMENTS_DIR, depId, rel.replace(/\.\./g, ''));
     if (!serveStaticFile(res, file)) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Deployment not found');
@@ -407,6 +487,151 @@ const server = http.createServer(async (req, res) => {
         saveDB(db);
         return sendJSON(res, 200, { slug, saved: true, data: db.stores[slug] });
       }
+    }
+
+    // Auth endpoints
+    if (pathname === '/api/auth/status' && method === 'GET') {
+      const user = getSessionUser(req);
+      return sendJSON(res, 200, {
+        authenticated: Boolean(user),
+        setupRequired: (db.users || []).length === 0,
+        user
+      });
+    }
+
+    if (pathname === '/api/auth/register' && method === 'POST') {
+      if ((db.users || []).length > 0) {
+        return sendJSON(res, 403, { error: 'Администратор уже создан. Войдите по паролю.' });
+      }
+      const body = await readBody(req);
+      const username = String(body.username || '').trim().slice(0, 40);
+      const password = String(body.password || '');
+      if (username.length < 2 || password.length < 4) {
+        return sendJSON(res, 400, { error: 'Логин от 2 символов, пароль от 4 символов.' });
+      }
+      const user = { id: randomId('usr'), username, role: 'admin', passwordHash: hashPassword(password), createdAt: nowISO() };
+      db.users = [user];
+      const sid = crypto.randomBytes(24).toString('hex');
+      if (!db.sessions) db.sessions = {};
+      db.sessions[sid] = { userId: user.id, createdAt: nowISO() };
+      saveDB(db);
+      res.setHeader('Set-Cookie', `sf_session=${sid}; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000`);
+      return sendJSON(res, 201, { user: { id: user.id, username: user.username, role: user.role } });
+    }
+
+    if (pathname === '/api/auth/login' && method === 'POST') {
+      const body = await readBody(req);
+      const username = String(body.username || '').trim();
+      const password = String(body.password || '');
+      const user = (db.users || []).find(u => u.username.toLowerCase() === username.toLowerCase());
+      if (!user || !verifyPassword(password, user.passwordHash)) {
+        return sendJSON(res, 401, { error: 'Неверный логин или пароль.' });
+      }
+      const sid = crypto.randomBytes(24).toString('hex');
+      if (!db.sessions) db.sessions = {};
+      db.sessions[sid] = { userId: user.id, createdAt: nowISO() };
+      saveDB(db);
+      res.setHeader('Set-Cookie', `sf_session=${sid}; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000`);
+      return sendJSON(res, 200, { user: { id: user.id, username: user.username, role: user.role } });
+    }
+
+    if (pathname === '/api/auth/logout' && method === 'POST') {
+      const cookies = parseCookies(req);
+      if (cookies.sf_session && db.sessions) {
+        delete db.sessions[cookies.sf_session];
+        saveDB(db);
+      }
+      res.setHeader('Set-Cookie', 'sf_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0');
+      return sendJSON(res, 200, { ok: true });
+    }
+
+    // Deploy directly from a public GitHub repository URL
+    if (pathname === '/api/deploy/github' && method === 'POST') {
+      const body = await readBody(req);
+      const repoUrl = String(body.repoUrl || '').trim();
+      const m = repoUrl.match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
+      if (!m) {
+        return sendJSON(res, 400, { error: 'Укажите корректную ссылку на GitHub-репозиторий' });
+      }
+      const owner = m[1];
+      const repo = m[2].replace(/\.git$/i, '');
+      const branch = String(body.branch || 'main').trim();
+      const name = String(body.name || repo).trim();
+
+      const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`, {
+        headers: { 'User-Agent': 'ShipFlow-Deployer' }
+      });
+      if (!treeRes.ok) {
+        return sendJSON(res, 400, { error: `Не удалось прочитать репозиторий (${treeRes.status}). Проверьте ссылку и ветку.` });
+      }
+      const treeData = await treeRes.json();
+      const allowedExt = /\.(html|htm|css|js|mjs|json|svg|txt|xml)$/i;
+      const blobs = (treeData.tree || [])
+        .filter(item => item.type === 'blob' && allowedExt.test(item.path) && !item.path.includes('node_modules/') && (item.size || 0) < 250000)
+        .slice(0, 25);
+
+      if (!blobs.length) {
+        return sendJSON(res, 400, { error: 'В репозитории не найдены подходящие веб-файлы (HTML/CSS/JS).' });
+      }
+
+      const filesArr = [];
+      for (const blob of blobs) {
+        const rawRes = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${blob.path}`);
+        if (rawRes.ok) {
+          filesArr.push({ path: blob.path, content: await rawRes.text() });
+        }
+      }
+
+      let slug = slugify(name);
+      if (db.projects.some(p => p.slug === slug)) {
+        slug = `${slug}-${Math.random().toString(36).slice(2, 5)}`;
+      }
+      const projectId = randomId('prj');
+      const depId = randomId('dpl');
+      const { sizeKb } = writeDeploymentMultiFiles(depId, filesArr);
+      const now = nowISO();
+      const durationMs = 1400 + Math.floor(Math.random() * 1600);
+
+      const project = {
+        id: projectId,
+        name,
+        slug,
+        framework: 'GitHub Static',
+        repo: `${owner}/${repo}`,
+        branch,
+        buildCommand: 'none',
+        outputDir: './',
+        rootDir: './',
+        domains: [`${slug}.shipflow.dpdns.org`],
+        envVars: [],
+        productionDeploymentId: depId,
+        hits: 0,
+        createdAt: now,
+        updatedAt: now
+      };
+      const deployment = {
+        id: depId,
+        projectId,
+        status: 'Ready',
+        branch,
+        commitMessage: `Import from github.com/${owner}/${repo}`,
+        commitSha: (treeData.sha || 'github').slice(0, 7),
+        author: owner,
+        durationMs,
+        sizeKb,
+        createdAt: now,
+        logs: [
+          `Fetching github.com/${owner}/${repo} (branch: ${branch})...`,
+          `Downloaded ${filesArr.length} web files (${sizeKb} KB)`,
+          'Persisted index.html to Supabase',
+          `Build Completed in [${(durationMs / 1000).toFixed(1)}s]`,
+          `Deployment ready: https://${slug}.shipflow.dpdns.org`
+        ]
+      };
+      db.projects.unshift(project);
+      db.deployments.unshift(deployment);
+      saveDB(db);
+      return sendJSON(res, 201, { project, deployment });
     }
 
     if (pathname === '/api/templates' && method === 'GET') {
@@ -485,9 +710,16 @@ const server = http.createServer(async (req, res) => {
       const html = body.html && String(body.html).trim() ? String(body.html) : tpl.html;
       const projectId = randomId('prj');
       const depId = randomId('dpl');
-      writeDeploymentFiles(depId, html);
-
-      const sizeKb = +(Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
+      let sizeKb;
+      let fileCountLog = '1 file';
+      if (Array.isArray(body.files) && body.files.length > 0) {
+        const resWrite = writeDeploymentMultiFiles(depId, body.files);
+        sizeKb = resWrite.sizeKb;
+        fileCountLog = `${body.files.length} files`;
+      } else {
+        writeDeploymentFiles(depId, html);
+        sizeKb = +(Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
+      }
       const durationMs = 900 + Math.floor(Math.random() * 2400);
       const now = nowISO();
 

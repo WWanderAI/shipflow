@@ -285,8 +285,9 @@
       </nav>
 
       <div class="row">
-        <button class="btn btn-sm" style="border-radius:999px;padding:0 12px" onclick="refreshAll()" title="Обновить">↻</button>
-        <button class="btn btn-primary btn-sm" style="border-radius:999px;padding:0 16px" onclick="openModal('newProjectModal')">+ Проект</button>
+        <button class="btn btn-sm" style="border-radius:8px;padding:0 10px" onclick="refreshAll()" title="Обновить">↻</button>
+        <button class="btn btn-sm" style="border-radius:8px;padding:0 10px" onclick="logout()" title="Выйти">Выйти</button>
+        <button class="btn btn-primary btn-sm" style="border-radius:8px;padding:0 16px" onclick="openModal('newProjectModal')">+ Проект</button>
       </div>
     </header>
 
@@ -299,6 +300,30 @@
   </div>
 </div>
 
+<!-- Auth Overlay -->
+<div class="modal-backdrop" id="authScreen" style="z-index:300;background:#010308">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <div class="row" style="gap:10px">
+        <strong id="authTitle">Вход в ShipFlow</strong>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="muted" id="authSub" style="font-size:13px">Введите логин и пароль для доступа к панели управления.</div>
+      <div class="field">
+        <label>Логин</label>
+        <input class="input" id="authUser" placeholder="admin">
+      </div>
+      <div class="field">
+        <label>Пароль</label>
+        <input class="input" id="authPass" type="password" placeholder="••••••">
+      </div>
+      <div id="authErr" style="color:#fda4af;font-size:12.5px;min-height:16px"></div>
+      <button class="btn btn-primary" style="width:100%" id="authSubmitBtn" onclick="submitAuth()">Войти</button>
+    </div>
+  </div>
+</div>
+
 <!-- New Project Modal -->
 <div class="modal-backdrop" id="newProjectModal">
   <div class="modal">
@@ -307,39 +332,67 @@
       <button class="btn btn-sm" onclick="closeModal('newProjectModal')">✕</button>
     </div>
     <div class="modal-body">
+      <div class="subtabs" style="margin-bottom:4px">
+        <div class="subtab active" data-dmode="template" onclick="switchDeployMode('template')">Шаблон / HTML</div>
+        <div class="subtab" data-dmode="files" onclick="switchDeployMode('files')">Файлы</div>
+        <div class="subtab" data-dmode="github" onclick="switchDeployMode('github')">GitHub</div>
+      </div>
+
       <div class="field">
-        <label>Название проекта (станет поддоменом .shipflow.dpdns.org)</label>
+        <label>Название проекта (поддомен .shipflow.dpdns.org)</label>
         <input class="input" id="npName" placeholder="например: my-site">
       </div>
-      <div class="field">
-        <label>Фреймворк</label>
-        <select class="select" id="npFramework">
-          <option value="HTML / CSS">HTML / CSS</option>
-          <option value="Vite">Vite</option>
-          <option value="React">React</option>
-          <option value="Next.js">Next.js</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Готовый шаблон</label>
-        <div class="tpl-grid">
-          <button class="tpl-btn active" data-tpl="landing" onclick="selectTemplate('landing')">
-            <div style="font-weight:600;font-size:12.5px">SaaS Лендинг</div>
-            <div class="dim" style="font-size:11px">Hero + карточки</div>
-          </button>
-          <button class="tpl-btn" data-tpl="portfolio" onclick="selectTemplate('portfolio')">
-            <div style="font-weight:600;font-size:12.5px">Портфолио</div>
-            <div class="dim" style="font-size:11px">Резюме и проекты</div>
-          </button>
-          <button class="tpl-btn" data-tpl="counter" onclick="selectTemplate('counter')">
-            <div style="font-weight:600;font-size:12.5px">Счётчик JS</div>
-            <div class="dim" style="font-size:11px">Интерактивное демо</div>
-          </button>
+
+      <div id="modeTemplate">
+        <div class="field" style="margin-bottom:12px">
+          <label>Фреймворк</label>
+          <select class="select" id="npFramework">
+            <option value="HTML / CSS">HTML / CSS</option>
+            <option value="Vite">Vite</option>
+            <option value="React">React</option>
+            <option value="Next.js">Next.js</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label>Готовый шаблон</label>
+          <div class="tpl-grid">
+            <button class="tpl-btn active" data-tpl="landing" onclick="selectTemplate('landing')">
+              <div style="font-weight:600;font-size:12.5px">SaaS Лендинг</div>
+              <div class="dim" style="font-size:11px">Hero + карточки</div>
+            </button>
+            <button class="tpl-btn" data-tpl="portfolio" onclick="selectTemplate('portfolio')">
+              <div style="font-weight:600;font-size:12.5px">Портфолио</div>
+              <div class="dim" style="font-size:11px">Резюме и проекты</div>
+            </button>
+            <button class="tpl-btn" data-tpl="counter" onclick="selectTemplate('counter')">
+              <div style="font-weight:600;font-size:12.5px">Счётчик JS</div>
+              <div class="dim" style="font-size:11px">Интерактивное демо</div>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Свой HTML код (необязательно)</label>
+          <textarea class="textarea" id="npHtml" placeholder="Оставьте пустым для выбранного шаблона..."></textarea>
         </div>
       </div>
-      <div class="field">
-        <label>Свой HTML код (необязательно)</label>
-        <textarea class="textarea" id="npHtml" placeholder="Оставьте пустым для выбранного шаблона..."></textarea>
+
+      <div id="modeFiles" style="display:none">
+        <div class="field">
+          <label>Выберите файлы сайта (HTML, CSS, JS, SVG, JSON)</label>
+          <input class="input" type="file" id="npFiles" multiple accept=".html,.htm,.css,.js,.mjs,.json,.svg,.txt">
+          <div class="dim" id="npFilesInfo" style="font-size:12px;margin-top:6px">Обязательно включите файл index.html</div>
+        </div>
+      </div>
+
+      <div id="modeGithub" style="display:none">
+        <div class="field" style="margin-bottom:12px">
+          <label>Ссылка на публичный GitHub-репозиторий</label>
+          <input class="input" id="npRepoUrl" placeholder="https://github.com/username/repo">
+        </div>
+        <div class="field">
+          <label>Ветка</label>
+          <input class="input" id="npRepoBranch" value="main">
+        </div>
       </div>
     </div>
     <div class="modal-foot">
@@ -941,18 +994,90 @@ function renderProjectDetail() {
   `;
 }
 
+let deployMode = 'template';
+let authSetupMode = false;
+
+function switchDeployMode(mode) {
+  deployMode = mode;
+  document.querySelectorAll('[data-dmode]').forEach(el => el.classList.toggle('active', el.dataset.dmode === mode));
+  document.getElementById('modeTemplate').style.display = mode === 'template' ? 'block' : 'none';
+  document.getElementById('modeFiles').style.display = mode === 'files' ? 'block' : 'none';
+  document.getElementById('modeGithub').style.display = mode === 'github' ? 'block' : 'none';
+}
+
+async function checkAuth() {
+  const st = await api('/api/auth/status').catch(() => ({ authenticated: true, setupRequired: false }));
+  if (st.authenticated) {
+    document.getElementById('authScreen').classList.remove('open');
+    await refreshAll();
+    return;
+  }
+  authSetupMode = Boolean(st.setupRequired);
+  document.getElementById('authTitle').textContent = authSetupMode ? 'Создать аккаунт администратора' : 'Вход в ShipFlow';
+  document.getElementById('authSub').textContent = authSetupMode
+    ? 'Задайте логин и пароль — дальше вход в дашборд будет защищён.'
+    : 'Введите логин и пароль для доступа к панели управления.';
+  document.getElementById('authSubmitBtn').textContent = authSetupMode ? 'Создать и войти' : 'Войти';
+  document.getElementById('authScreen').classList.add('open');
+}
+
+async function submitAuth() {
+  const username = document.getElementById('authUser').value.trim();
+  const password = document.getElementById('authPass').value;
+  const errEl = document.getElementById('authErr');
+  errEl.textContent = '';
+  try {
+    await api(authSetupMode ? '/api/auth/register' : '/api/auth/login', {
+      method: 'POST', body: JSON.stringify({ username, password })
+    });
+    document.getElementById('authScreen').classList.remove('open');
+    document.getElementById('authPass').value = '';
+    toast(authSetupMode ? 'Аккаунт администратора создан!' : 'Добро пожаловать в ShipFlow!');
+    await refreshAll();
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
+}
+
+async function logout() {
+  await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
+  toast('Вы вышли из аккаунта');
+  checkAuth();
+}
+
 async function submitNewProject() {
   const name = document.getElementById('npName').value.trim() || 'new-site';
-  const framework = document.getElementById('npFramework').value;
-  const html = document.getElementById('npHtml').value;
   try {
-    const res = await api('/api/projects', {
-      method: 'POST',
-      body: JSON.stringify({ name, framework, template: state.selectedTemplate, html })
-    });
+    let res;
+    if (deployMode === 'github') {
+      const repoUrl = document.getElementById('npRepoUrl').value.trim();
+      const branch = document.getElementById('npRepoBranch').value.trim() || 'main';
+      if (!repoUrl) return toast('Укажите ссылку на GitHub-репозиторий');
+      res = await api('/api/deploy/github', {
+        method: 'POST', body: JSON.stringify({ repoUrl, name, branch })
+      });
+    } else if (deployMode === 'files') {
+      const input = document.getElementById('npFiles');
+      if (!input.files || !input.files.length) return toast('Выберите хотя бы один файл');
+      const files = [];
+      for (const f of input.files) {
+        files.push({ path: f.name, content: await f.text() });
+      }
+      res = await api('/api/projects', {
+        method: 'POST', body: JSON.stringify({ name, framework: 'Multi-file Static', files })
+      });
+      input.value = '';
+    } else {
+      const framework = document.getElementById('npFramework').value;
+      const html = document.getElementById('npHtml').value;
+      res = await api('/api/projects', {
+        method: 'POST',
+        body: JSON.stringify({ name, framework, template: state.selectedTemplate, html })
+      });
+      document.getElementById('npHtml').value = '';
+    }
     closeModal('newProjectModal');
     document.getElementById('npName').value = '';
-    document.getElementById('npHtml').value = '';
     toast(`Проект ${res.project.name} опубликован!`);
     await refreshAll();
     openProject(res.project.id);
@@ -1065,7 +1190,7 @@ async function deleteProject(id) {
   refreshAll();
 }
 
-refreshAll();
+checkAuth();
 </script>
 </body>
 </html>
