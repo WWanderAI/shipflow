@@ -6,29 +6,27 @@
 <title>ShipFlow — Облачная платформа деплоя</title>
 <style>
   :root {
-    --bg: #010308;
-    --bg-sidebar: #030712;
-    --bg-card: #050a14;
-    --bg-card-hover: #081122;
-    --bg-input: #02050c;
-    --border: rgba(59, 130, 246, 0.16);
-    --border-strong: rgba(37, 99, 235, 0.52);
-    --text: #e2e8f0;
-    --text-muted: #7c93b4;
-    --text-dim: #475b78;
-    --accent: #1d4ed8;
-    --accent-2: #2563eb;
-    --green: #10b981;
-    --amber: #f59e0b;
+    --bg: #0d0f0e;
+    --bg-sidebar: #111412;
+    --bg-card: #141716;
+    --bg-card-hover: #1a1e1c;
+    --bg-input: #0f1210;
+    --border: #242926;
+    --border-strong: rgba(34, 197, 94, 0.45);
+    --text: #f0ede6;
+    --text-muted: #989f9a;
+    --text-dim: #636b66;
+    --accent: #22c55e;
+    --accent-2: #16a34a;
+    --green: #22c55e;
+    --amber: #eab308;
     --red: #f43f5e;
     --radius: 12px;
     --radius-sm: 8px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    background:
-      radial-gradient(900px 420px at 50% -15%, rgba(23, 37, 84, 0.55), transparent 65%),
-      linear-gradient(180deg, #02050c 0%, #000000 100%);
+    background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     font-size: 14px;
@@ -48,7 +46,7 @@
   .topbar {
     position: sticky; top: 0; z-index: 40;
     width: 100%; max-width: none; margin: 0;
-    background: rgba(2, 5, 12, 0.92); backdrop-filter: blur(14px);
+    background: rgba(13, 15, 14, 0.94); backdrop-filter: blur(12px);
     border: none; border-bottom: 1px solid var(--border);
     border-radius: 0;
     padding: 12px 24px;
@@ -56,19 +54,19 @@
     box-shadow: none;
   }
   .pill-nav {
-    display: flex; align-items: center; gap: 6px;
-    background: #030712; padding: 4px; border-radius: 10px;
+    display: flex; align-items: center; gap: 4px;
+    background: #141716; padding: 4px; border-radius: 10px;
     border: 1px solid var(--border);
   }
   .pill-tab {
-    padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 500;
-    color: var(--text-muted); cursor: pointer; transition: .16s; border: none; background: transparent;
+    padding: 6px 13px; border-radius: 7px; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); cursor: pointer; transition: .15s; border: none; background: transparent;
     white-space: nowrap;
   }
-  .pill-tab:hover { color: #fff; background: rgba(30, 58, 138, 0.28); }
+  .pill-tab:hover { color: var(--text); background: #1e2320; }
   .pill-tab.active {
-    background: #172554; color: #fff;
-    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.45);
+    background: #242b26; color: #f0ede6;
+    box-shadow: inset 0 0 0 1px #36403a;
   }
   .page-head { width: 100%; max-width: 1120px; padding: 28px 20px 6px; }
   .page-title { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
@@ -102,10 +100,11 @@
   }
   .btn:hover { background: rgba(51, 65, 85, 0.85); border-color: rgba(148, 163, 184, 0.35); }
   .btn-primary {
-    background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
-    border-color: rgba(59, 130, 246, 0.5); color: #fff;
-    box-shadow: 0 6px 18px rgba(29, 78, 216, 0.3);
+    background: #f0ede6;
+    border-color: #f0ede6; color: #0d0f0e;
+    box-shadow: none;
   }
+  .btn-primary:hover { background: #ffffff; border-color: #ffffff; filter: none; }
   .btn-primary:hover { filter: brightness(1.08); }
   .btn-danger { color: #fda4af; border-color: rgba(244, 63, 94, 0.35); background: rgba(244, 63, 94, 0.1); }
   .btn-danger:hover { background: rgba(244, 63, 94, 0.22); }
@@ -282,6 +281,7 @@
         <button class="pill-tab" data-nav="deployments" onclick="navigate('deployments')">Деплои</button>
         <button class="pill-tab" data-nav="analytics" onclick="navigate('analytics')">Аналитика</button>
         <button class="pill-tab" data-nav="keys" onclick="navigate('keys')">API</button>
+        <button class="pill-tab" data-nav="profile" onclick="navigate('profile')">Профиль</button>
       </nav>
 
       <div class="row">
@@ -550,7 +550,8 @@ const TITLES = {
   projects: ['Проекты', 'Все ваши сайты и приложения на *.shipflow.dpdns.org'],
   deployments: ['Деплои', 'История сборок, логи и мгновенные откаты'],
   analytics: ['Аналитика', 'Статистика запросов и распределение трафика'],
-  keys: ['API Ключи', 'Управляйте токенами доступа для CI/CD и внешних запросов']
+  keys: ['API Ключи', 'Управляйте токенами доступа для CI/CD и внешних запросов'],
+  profile: ['Профиль и настройки', 'Ваш аккаунт, безопасность и параметры платформы']
 };
 
 function toast(msg) {
@@ -638,6 +639,7 @@ function render() {
   else if (state.tab === 'deployments') app.innerHTML = renderDeployments();
   else if (state.tab === 'analytics') app.innerHTML = renderAnalytics();
   else if (state.tab === 'keys') app.innerHTML = renderKeys();
+  else if (state.tab === 'profile') app.innerHTML = renderProfile();
   else app.innerHTML = renderOverview();
 }
 
@@ -905,6 +907,58 @@ function renderKeys() {
   `;
 }
 
+function renderProfile() {
+  const u = state.user || { username: 'admin', email: '—', role: 'admin' };
+  const initials = String(u.username || 'SF').slice(0, 2).toUpperCase();
+  return `
+    <div class="detail-grid">
+      <div class="card card-pad" style="display:flex;flex-direction:column;gap:18px">
+        <div class="row" style="gap:14px">
+          <div style="width:52px;height:52px;border-radius:14px;background:#1e2621;border:1px solid #334038;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#f0ede6">${escapeHtml(initials)}</div>
+          <div>
+            <div style="font-size:18px;font-weight:700">${escapeHtml(u.username)}</div>
+            <div class="muted mono" style="font-size:12.5px">${escapeHtml(u.email || '—')}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:14px;border-top:1px solid var(--border)">
+          <div><div class="dim" style="font-size:12px">Роль</div><div style="font-weight:600;margin-top:2px">${escapeHtml(u.role || 'admin')}</div></div>
+          <div><div class="dim" style="font-size:12px">Авторизация</div><div style="font-weight:600;color:var(--green);margin-top:2px">Email + 2FA код</div></div>
+          <div><div class="dim" style="font-size:12px">Проекты</div><div class="mono" style="margin-top:2px">${state.overview.stats?.projects ?? 0}</div></div>
+          <div><div class="dim" style="font-size:12px">API Ключи</div><div class="mono" style="margin-top:2px">${state.keys.length}</div></div>
+        </div>
+        <div class="row" style="padding-top:8px">
+          <button class="btn btn-danger btn-sm" onclick="logout()">Выйти из аккаунта</button>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px">
+        <strong style="font-size:15px">Настройки рабочего пространства</strong>
+        <div class="list-row" style="padding:10px 0">
+          <div>
+            <div style="font-weight:500">База данных</div>
+            <div class="dim" style="font-size:12px">Постоянное хранение проектов и файлов</div>
+          </div>
+          <span class="pill pill-green">Supabase</span>
+        </div>
+        <div class="list-row" style="padding:10px 0">
+          <div>
+            <div style="font-weight:500">Основной домен</div>
+            <div class="dim" style="font-size:12px">Автоматические поддомены проектов</div>
+          </div>
+          <span class="mono muted">*.shipflow.dpdns.org</span>
+        </div>
+        <div class="list-row" style="padding:10px 0">
+          <div>
+            <div style="font-weight:500">Оформление</div>
+            <div class="dim" style="font-size:12px">Тёплый графит (удобно для глаз)</div>
+          </div>
+          <span class="pill">Warm Dark</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderDomains() {
   return `
     <div class="card card-pad mb-20">
@@ -1090,6 +1144,7 @@ function toggleAuthMode() {
 async function checkAuth() {
   const st = await api('/api/auth/status').catch(() => ({ authenticated: true, setupRequired: false }));
   if (st.authenticated) {
+    state.user = st.user || null;
     document.getElementById('authScreen').classList.remove('open');
     await refreshAll();
     return;
