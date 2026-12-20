@@ -64,6 +64,9 @@ async function hydrateFromSupabase() {
       projects: Array.isArray(remote.projects) ? remote.projects : [],
       deployments: Array.isArray(remote.deployments) ? remote.deployments : [],
       apiKeys: Array.isArray(remote.apiKeys) ? remote.apiKeys : [],
+      users: Array.isArray(remote.users) ? remote.users : [],
+      sessions: remote.sessions && typeof remote.sessions === 'object' ? remote.sessions : {},
+      pendingAuth: remote.pendingAuth && typeof remote.pendingAuth === 'object' ? remote.pendingAuth : {},
       stores: remote.stores && typeof remote.stores === 'object' ? remote.stores : {}
     };
     fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
