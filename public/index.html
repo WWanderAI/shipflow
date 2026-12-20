@@ -343,6 +343,11 @@
         </div>
 
         <button class="btn btn-primary" style="width:100%;height:46px;border-radius:12px;font-size:14px;font-weight:600;margin-top:4px;box-shadow:0 10px 28px rgba(29,78,216,0.42)" id="authSubmitBtn" onclick="submitAuth()">Получить код на почту</button>
+
+        <div style="text-align:center;font-size:13px;color:#7c93b4;margin-top:2px">
+          <span id="authSwitchText">Уже есть аккаунт?</span>
+          <a href="#" id="authSwitchLink" onclick="toggleAuthMode();return false;" style="color:#60a5fa;font-weight:600;margin-left:4px">Войти</a>
+        </div>
       </div>
 
       <div id="authStep2" style="display:none;flex-direction:column;gap:14px">
@@ -1065,6 +1070,23 @@ function resetAuthStep() {
   document.getElementById('authErr').textContent = '';
 }
 
+function applyAuthModeUI() {
+  document.getElementById('authUserWrap').style.display = authSetupMode ? 'block' : 'none';
+  document.getElementById('authTitle').textContent = authSetupMode ? 'Регистрация в ShipFlow' : 'Вход в ShipFlow';
+  document.getElementById('authSub').textContent = authSetupMode
+    ? 'Укажите логин, email, пароль и пройдите проверку Cloudflare.'
+    : 'Введите email, пароль и пройдите проверку Cloudflare.';
+  document.getElementById('authSubmitBtn').textContent = 'Получить код на почту';
+  document.getElementById('authSwitchText').textContent = authSetupMode ? 'Уже зарегистрированы?' : 'Нет аккаунта?';
+  document.getElementById('authSwitchLink').textContent = authSetupMode ? 'Войти' : 'Создать аккаунт';
+}
+
+function toggleAuthMode() {
+  authSetupMode = !authSetupMode;
+  document.getElementById('authErr').textContent = '';
+  applyAuthModeUI();
+}
+
 async function checkAuth() {
   const st = await api('/api/auth/status').catch(() => ({ authenticated: true, setupRequired: false }));
   if (st.authenticated) {
@@ -1074,12 +1096,7 @@ async function checkAuth() {
   }
   authSetupMode = Boolean(st.setupRequired);
   cfVerified = false;
-  document.getElementById('authUserWrap').style.display = authSetupMode ? 'block' : 'none';
-  document.getElementById('authTitle').textContent = authSetupMode ? 'Регистрация в ShipFlow' : 'Вход в ShipFlow';
-  document.getElementById('authSub').textContent = authSetupMode
-    ? 'Укажите логин, email, пароль и пройдите проверку Cloudflare.'
-    : 'Введите email, пароль и пройдите проверку Cloudflare.';
-  document.getElementById('authSubmitBtn').textContent = 'Получить код';
+  applyAuthModeUI();
   resetAuthStep();
   document.getElementById('authScreen').classList.add('open');
 }

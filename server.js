@@ -529,15 +529,15 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/auth/register' && method === 'POST') {
-      if ((db.users || []).length > 0) {
-        return sendJSON(res, 403, { error: 'Администратор уже создан. Войдите по email и паролю.' });
-      }
       const body = await readBody(req);
       const username = String(body.username || '').trim().slice(0, 40);
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
       if (username.length < 2 || !email.includes('@') || password.length < 4) {
         return sendJSON(res, 400, { error: 'Укажите логин (от 2 симв.), корректный email и пароль (от 4 симв.).' });
+      }
+      if ((db.users || []).some(u => (u.email || '').toLowerCase() === email)) {
+        return sendJSON(res, 409, { error: 'Аккаунт с такой почтой уже существует. Нажмите «Войти».' });
       }
       if (!body.cfVerified) {
         return sendJSON(res, 400, { error: 'Пройдите проверку Cloudflare.' });
@@ -605,8 +605,9 @@ const server = http.createServer(async (req, res) => {
       }
       let user;
       if (pending.mode === 'register') {
-        user = { id: randomId('usr'), username: pending.username, email: pending.email, role: 'admin', passwordHash: pending.passwordHash, createdAt: nowISO() };
-        db.users = [user];
+        user = { id: randomId('usr'), username: pending.username, email: pending.email, role: (db.users || []).length === 0 ? 'admin' : 'user', passwordHash: pending.passwordHash, createdAt: nowISO() };
+        if (!Array.isArray(db.users)) db.users = [];
+        db.users.push(user);
       } else {
         user = (db.users || []).find(u => u.id === pending.userId);
       }
