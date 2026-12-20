@@ -9,6 +9,77 @@ const DATA_DIR = path.join(__dirname, 'data');
 const DEPLOYMENTS_DIR = path.join(__dirname, 'deployments');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const HAS_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_KEY);
+
+async function sbFetch(endpoint, opts = {}) {
+  if (!HAS_SUPABASE) return null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
+      ...opts,
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json',
+        ...(opts.headers || {})
+      }
+    });
+    if (!res.ok) {
+      console.error('Supabase sync warning:', res.status, await res.text());
+      return null;
+    }
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  } catch (err) {
+    console.error('Supabase fetch error:', err.message);
+    return null;
+  }
+}
+
+function syncFileToSupabase(depId, htmlContent) {
+  if (!HAS_SUPABASE) return;
+  sbFetch('shipflow_files?on_conflict=deployment_id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ deployment_id: depId, html: htmlContent, updated_at: nowISO() })
+  });
+}
+
+function syncDBToSupabase(data) {
+  if (!HAS_SUPABASE) return;
+  sbFetch('shipflow_state?on_conflict=id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: 'main', data, updated_at: nowISO() })
+  });
+}
+
+async function hydrateFromSupabase() {
+  if (!HAS_SUPABASE) return;
+  const rows = await sbFetch('shipflow_state?id=eq.main&select=data');
+  if (Array.isArray(rows) && rows[0] && rows[0].data) {
+    const remote = rows[0].data;
+    db = {
+      projects: Array.isArray(remote.projects) ? remote.projects : [],
+      deployments: Array.isArray(remote.deployments) ? remote.deployments : [],
+      apiKeys: Array.isArray(remote.apiKeys) ? remote.apiKeys : [],
+      stores: remote.stores && typeof remote.stores === 'object' ? remote.stores : {}
+    };
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+    console.log(`Hydrated ${db.projects.length} projects from Supabase.`);
+  }
+  const files = await sbFetch('shipflow_files?select=deployment_id,html');
+  if (Array.isArray(files)) {
+    for (const f of files) {
+      const dir = path.join(DEPLOYMENTS_DIR, f.deployment_id);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'index.html'), f.html || '', 'utf8');
+    }
+    console.log(`Hydrated ${files.length} deployment files from Supabase.`);
+  }
+}
+
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(DEPLOYMENTS_DIR, { recursive: true });
 
@@ -192,6 +263,7 @@ function loadDB() {
 
 function saveDB(db) {
   fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+  syncDBToSupabase(db);
 }
 
 let db = loadDB();
@@ -582,6 +654,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`ShipFlow server running at http://${HOST}:${PORT}`);
+hydrateFromSupabase().finally(() => {
+  server.listen(PORT, HOST, () => {
+    console.log(`ShipFlow server running at http://${HOST}:${PORT} (Supabase: ${HAS_SUPABASE ? 'ON' : 'OFF'})`);
+  });
 });
