@@ -181,10 +181,11 @@ function loadDB() {
       if (!Array.isArray(parsed.projects)) parsed.projects = [];
       if (!Array.isArray(parsed.deployments)) parsed.deployments = [];
       if (!Array.isArray(parsed.apiKeys)) parsed.apiKeys = [];
+      if (!parsed.stores || typeof parsed.stores !== 'object') parsed.stores = {};
       return parsed;
     } catch {}
   }
-  const initial = { projects: [], deployments: [], apiKeys: [] };
+  const initial = { projects: [], deployments: [], apiKeys: [], stores: {} };
   saveDB(initial);
   return initial;
 }
@@ -318,6 +319,22 @@ const server = http.createServer(async (req, res) => {
             return { ...d, projectName: prj ? prj.name : 'unknown', projectSlug: prj ? prj.slug : '' };
           })
       });
+    }
+
+    // Per-project server-side JSON store (replaces localStorage)
+    const storeMatch = pathname.match(/^\/api\/store\/([^/]+)$/);
+    if (storeMatch) {
+      const slug = slugify(storeMatch[1]);
+      if (!db.stores || typeof db.stores !== 'object') db.stores = {};
+      if (method === 'GET') {
+        return sendJSON(res, 200, { slug, data: db.stores[slug] ?? null });
+      }
+      if (method === 'POST' || method === 'PUT') {
+        const body = await readBody(req);
+        db.stores[slug] = body.data !== undefined ? body.data : body;
+        saveDB(db);
+        return sendJSON(res, 200, { slug, saved: true, data: db.stores[slug] });
+      }
     }
 
     if (pathname === '/api/templates' && method === 'GET') {
