@@ -301,59 +301,68 @@
 </div>
 
 <!-- Auth Overlay -->
-<div class="modal-backdrop" id="authScreen" style="z-index:300;background:#010308">
-  <div class="modal" style="max-width:440px">
-    <div class="modal-head">
-      <div class="row" style="gap:10px">
-        <strong id="authTitle">Вход в ShipFlow</strong>
+<div class="modal-backdrop" id="authScreen" style="z-index:300;background:radial-gradient(900px 520px at 50% -10%, rgba(29,78,216,0.34), transparent 62%), radial-gradient(600px 400px at 85% 95%, rgba(15,23,42,0.85), transparent 60%), #010308">
+  <div class="modal" style="max-width:440px;background:linear-gradient(180deg, rgba(7,13,28,0.96), rgba(3,6,14,0.98));border:1px solid rgba(59,130,246,0.28);border-radius:22px;box-shadow:0 32px 90px rgba(0,0,0,0.8), 0 0 0 1px rgba(37,99,235,0.12), inset 0 1px 0 rgba(147,197,253,0.14)">
+    <div style="padding:30px 28px 18px;text-align:center;border-bottom:1px solid rgba(59,130,246,0.14)">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#0f172a,#1e3a8a);border:1px solid rgba(96,165,250,0.45);box-shadow:0 12px 30px rgba(29,78,216,0.35);margin-bottom:14px">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+          <path d="M9 17.5C11.5 13 15.5 10.5 22.5 9.5C21.5 16.5 19 20.5 14.5 23L13 19L9 17.5Z" fill="#60a5fa"/>
+          <path d="M13 19L22.5 9.5" stroke="#020617" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="10.5" cy="21.5" r="1.5" fill="#93c5fd"/>
+        </svg>
       </div>
+      <div style="font-size:22px;font-weight:700;letter-spacing:-0.03em;color:#f8fafc" id="authTitle">Вход в ShipFlow</div>
+      <div class="muted" id="authSub" style="font-size:13px;margin-top:6px;line-height:1.45">Введите email и пароль для доступа к облачной платформе.</div>
     </div>
-    <div class="modal-body">
-      <div class="muted" id="authSub" style="font-size:13px">Введите email и пароль для доступа к панели управления.</div>
 
-      <div id="authStep1" style="display:flex;flex-direction:column;gap:12px">
+    <div class="modal-body" style="padding:24px 28px 28px;gap:14px">
+      <div id="authStep1" style="display:flex;flex-direction:column;gap:14px">
         <div class="field" id="authUserWrap" style="display:none">
-          <label>Логин</label>
-          <input class="input" id="authUser" placeholder="admin">
+          <label style="color:#93c5fd;font-size:12px;letter-spacing:0.02em">Логин администратора</label>
+          <input class="input" id="authUser" placeholder="admin" style="height:44px;background:#020611;border-color:rgba(59,130,246,0.22);border-radius:11px;padding:0 14px">
         </div>
         <div class="field">
-          <label>Электронная почта</label>
-          <input class="input" id="authEmail" type="email" placeholder="you@example.com">
+          <label style="color:#93c5fd;font-size:12px;letter-spacing:0.02em">Электронная почта</label>
+          <input class="input" id="authEmail" type="email" placeholder="you@example.com" style="height:44px;background:#020611;border-color:rgba(59,130,246,0.22);border-radius:11px;padding:0 14px">
         </div>
         <div class="field">
-          <label>Пароль</label>
-          <input class="input" id="authPass" type="password" placeholder="••••••">
+          <label style="color:#93c5fd;font-size:12px;letter-spacing:0.02em">Пароль</label>
+          <input class="input" id="authPass" type="password" placeholder="••••••••" style="height:44px;background:#020611;border-color:rgba(59,130,246,0.22);border-radius:11px;padding:0 14px">
         </div>
 
         <!-- Cloudflare-style verification card -->
-        <div id="cfCard" onclick="toggleCfVerify()" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:#030712;border:1px solid rgba(59,130,246,0.28);cursor:pointer;user-select:none">
-          <div class="row" style="gap:10px">
-            <span id="cfBox" style="width:22px;height:22px;border-radius:6px;border:2px solid #475b78;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#6ee7b7"></span>
-            <span id="cfLabel" style="font-size:13px;color:#e2e8f0">Подтвердите, что вы человек</span>
+        <div id="cfCard" onclick="toggleCfVerify()" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-radius:12px;background:linear-gradient(180deg,#030816,#01040b);border:1px solid rgba(59,130,246,0.28);cursor:pointer;user-select:none;transition:.18s">
+          <div class="row" style="gap:11px">
+            <span id="cfBox" style="width:24px;height:24px;border-radius:7px;border:2px solid #3b82f6;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#6ee7b7;background:rgba(29,78,216,0.08);transition:.18s"></span>
+            <span id="cfLabel" style="font-size:13px;font-weight:500;color:#e2e8f0">Подтвердите, что вы человек</span>
           </div>
-          <div style="text-align:right;line-height:1.1">
-            <div style="font-size:11px;font-weight:700;color:#f59e0b">Cloudflare</div>
+          <div style="text-align:right;line-height:1.15">
+            <div style="font-size:11px;font-weight:700;color:#f59e0b;letter-spacing:0.01em">Cloudflare</div>
             <div style="font-size:9.5px;color:#64748b">Turnstile</div>
           </div>
         </div>
 
-        <button class="btn btn-primary" style="width:100%" id="authSubmitBtn" onclick="submitAuth()">Получить код</button>
+        <button class="btn btn-primary" style="width:100%;height:46px;border-radius:12px;font-size:14px;font-weight:600;margin-top:4px;box-shadow:0 10px 28px rgba(29,78,216,0.42)" id="authSubmitBtn" onclick="submitAuth()">Получить код на почту</button>
       </div>
 
-      <div id="authStep2" style="display:none;flex-direction:column;gap:12px">
-        <div class="secret-banner" id="devCodeBanner" style="margin-bottom:0;padding:12px 14px;display:none">
-          <div class="dim" style="font-size:11.5px">Демо-код (пока не подключён SMTP/Resend):</div>
-          <div class="mono" id="devCodeValue" style="font-size:20px;font-weight:700;color:#6ee7b7;letter-spacing:0.2em;margin-top:2px"></div>
+      <div id="authStep2" style="display:none;flex-direction:column;gap:14px">
+        <div class="secret-banner" id="devCodeBanner" style="margin-bottom:0;padding:14px 16px;display:none;border-radius:12px;text-align:center">
+          <div class="dim" style="font-size:11.5px">Демо-код (пока не подключён Resend):</div>
+          <div class="mono" id="devCodeValue" style="font-size:24px;font-weight:700;color:#6ee7b7;letter-spacing:0.28em;margin-top:4px"></div>
         </div>
         <div class="field">
-          <label>6-значный код из письма</label>
-          <input class="input mono" id="authCode" maxlength="6" placeholder="000000" style="text-align:center;font-size:18px;letter-spacing:0.25em">
+          <label style="color:#93c5fd;font-size:12px;text-align:center">6-значный код из письма</label>
+          <input class="input mono" id="authCode" maxlength="6" placeholder="000000" style="height:54px;background:#020611;border-color:rgba(59,130,246,0.35);border-radius:12px;text-align:center;font-size:24px;font-weight:700;letter-spacing:0.32em;color:#93c5fd">
         </div>
-        <button class="btn btn-primary" style="width:100%" onclick="submitVerifyCode()">Подтвердить и войти</button>
-        <button class="btn btn-sm" style="width:100%" onclick="resetAuthStep()">← Назад</button>
+        <button class="btn btn-primary" style="width:100%;height:46px;border-radius:12px;font-size:14px" onclick="submitVerifyCode()">Подтвердить и войти</button>
+        <button class="btn btn-sm" style="width:100%;height:38px;border-radius:10px" onclick="resetAuthStep()">← Вернуться назад</button>
       </div>
 
-      <div id="authErr" style="color:#fda4af;font-size:12.5px;min-height:16px"></div>
+      <div id="authErr" style="color:#fda4af;font-size:12.5px;min-height:16px;text-align:center"></div>
+
+      <div style="text-align:center;font-size:11px;color:#475b78;padding-top:4px;border-top:1px solid rgba(59,130,246,0.1)">
+        Защищено шифрованием · ShipFlow Cloud
+      </div>
     </div>
   </div>
 </div>
