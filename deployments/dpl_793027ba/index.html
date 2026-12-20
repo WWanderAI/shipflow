@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NovaCloud — Облачная инфраструктура</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#09090b;color:#fafafa;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .9rem;border-radius:999px;border:1px solid #27272a;background:#18181b;font-size:.8rem;color:#a1a1aa;margin-bottom:1.5rem}
+  .dot{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b981}
+  h1{font-size:clamp(2.2rem,5vw,4rem);font-weight:700;letter-spacing:-.04em;max-width:700px;line-height:1.05;margin-bottom:1.25rem;background:linear-gradient(180deg,#fff,#a1a1aa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  p{color:#a1a1aa;font-size:1.1rem;max-width:520px;line-height:1.6;margin-bottom:2rem}
+  .btns{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center}
+  a{padding:.75rem 1.5rem;border-radius:8px;font-weight:600;text-decoration:none;font-size:.95rem;transition:.15s}
+  .primary{background:#fff;color:#09090b}
+  .primary:hover{background:#e4e4e7}
+  .secondary{background:#18181b;color:#fafafa;border:1px solid #27272a}
+  .secondary:hover{border-color:#52525b}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;max-width:760px;width:100%;margin-top:3.5rem}
+  .card{background:#111113;border:1px solid #27272a;border-radius:12px;padding:1.25rem;text-align:left}
+  .card h3{font-size:.95rem;margin-bottom:.35rem}
+  .card p{font-size:.82rem;margin:0;color:#71717a}
+</style>
+</head>
+<body>
+  <div class="badge"><span class="dot"></span>Задеплоено через ShipFlow</div>
+  <h1>Деплойте быстрее, чем моргаете</h1>
+  <p>Мгновенный хостинг статических сайтов, SPA и прототипов с глобальной доставкой и историей релизов.</p>
+  <div class="btns">
+    <a href="#" class="primary" onclick="alert('Работает!');return false;">Начать бесплатно</a>
+    <a href="#" class="secondary">Документация</a>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>⚡ 0.4с сборка</h3><p>Мгновенная публикация без сложной настройки CI/CD.</p></div>
+    <div class="card"><h3>🔄 Откаты в 1 клик</h3><p>Любой прошлый релиз можно вернуть в прод за секунду.</p></div>
+    <div class="card"><h3>📊 Аналитика</h3><p>Реальные подсчёты запросов и статусов по каждому проекту.</p></div>
+  </div>
+</body>
+</html>
