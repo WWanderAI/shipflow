@@ -254,11 +254,12 @@ function loadDB() {
       if (!Array.isArray(parsed.apiKeys)) parsed.apiKeys = [];
       if (!Array.isArray(parsed.users)) parsed.users = [];
       if (!parsed.sessions || typeof parsed.sessions !== 'object') parsed.sessions = {};
+      if (!parsed.pendingAuth || typeof parsed.pendingAuth !== 'object') parsed.pendingAuth = {};
       if (!parsed.stores || typeof parsed.stores !== 'object') parsed.stores = {};
       return parsed;
     } catch {}
   }
-  const initial = { projects: [], deployments: [], apiKeys: [], users: [], sessions: {}, stores: {} };
+  const initial = { projects: [], deployments: [], apiKeys: [], users: [], sessions: {}, pendingAuth: {}, stores: {} };
   saveDB(initial);
   return initial;
 }
@@ -501,38 +502,79 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/auth/register' && method === 'POST') {
       if ((db.users || []).length > 0) {
-        return sendJSON(res, 403, { error: 'Администратор уже создан. Войдите по паролю.' });
+        return sendJSON(res, 403, { error: 'Администратор уже создан. Войдите по email и паролю.' });
       }
       const body = await readBody(req);
       const username = String(body.username || '').trim().slice(0, 40);
+      const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
-      if (username.length < 2 || password.length < 4) {
-        return sendJSON(res, 400, { error: 'Логин от 2 символов, пароль от 4 символов.' });
+      if (username.length < 2 || !email.includes('@') || password.length < 4) {
+        return sendJSON(res, 400, { error: 'Укажите логин (от 2 симв.), корректный email и пароль (от 4 симв.).' });
       }
-      const user = { id: randomId('usr'), username, role: 'admin', passwordHash: hashPassword(password), createdAt: nowISO() };
-      db.users = [user];
-      const sid = crypto.randomBytes(24).toString('hex');
-      if (!db.sessions) db.sessions = {};
-      db.sessions[sid] = { userId: user.id, createdAt: nowISO() };
+      if (!body.cfVerified) {
+        return sendJSON(res, 400, { error: 'Пройдите проверку Cloudflare.' });
+      }
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      if (!db.pendingAuth) db.pendingAuth = {};
+      db.pendingAuth[email] = {
+        mode: 'register',
+        username,
+        email,
+        passwordHash: hashPassword(password),
+        code,
+        expiresAt: Date.now() + 10 * 60 * 1000
+      };
       saveDB(db);
-      res.setHeader('Set-Cookie', `sf_session=${sid}; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000`);
-      return sendJSON(res, 201, { user: { id: user.id, username: user.username, role: user.role } });
+      return sendJSON(res, 200, { step: 'verify', email, message: 'Код подтверждения сформирован.', devCode: process.env.RESEND_API_KEY ? undefined : code });
     }
 
     if (pathname === '/api/auth/login' && method === 'POST') {
       const body = await readBody(req);
-      const username = String(body.username || '').trim();
+      const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
-      const user = (db.users || []).find(u => u.username.toLowerCase() === username.toLowerCase());
-      if (!user || !verifyPassword(password, user.passwordHash)) {
-        return sendJSON(res, 401, { error: 'Неверный логин или пароль.' });
+      if (!body.cfVerified) {
+        return sendJSON(res, 400, { error: 'Пройдите проверку Cloudflare.' });
       }
+      const user = (db.users || []).find(u => (u.email || '').toLowerCase() === email || u.username.toLowerCase() === email);
+      if (!user || !verifyPassword(password, user.passwordHash)) {
+        return sendJSON(res, 401, { error: 'Неверный email или пароль.' });
+      }
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      if (!db.pendingAuth) db.pendingAuth = {};
+      db.pendingAuth[email] = {
+        mode: 'login',
+        userId: user.id,
+        email,
+        code,
+        expiresAt: Date.now() + 10 * 60 * 1000
+      };
+      saveDB(db);
+      return sendJSON(res, 200, { step: 'verify', email, message: 'Код подтверждения сформирован.', devCode: process.env.RESEND_API_KEY ? undefined : code });
+    }
+
+    if (pathname === '/api/auth/verify' && method === 'POST') {
+      const body = await readBody(req);
+      const email = String(body.email || '').trim().toLowerCase();
+      const code = String(body.code || '').trim();
+      const pending = (db.pendingAuth || {})[email];
+      if (!pending || pending.expiresAt < Date.now() || pending.code !== code) {
+        return sendJSON(res, 401, { error: 'Неверный или просроченный код подтверждения.' });
+      }
+      let user;
+      if (pending.mode === 'register') {
+        user = { id: randomId('usr'), username: pending.username, email: pending.email, role: 'admin', passwordHash: pending.passwordHash, createdAt: nowISO() };
+        db.users = [user];
+      } else {
+        user = (db.users || []).find(u => u.id === pending.userId);
+      }
+      delete db.pendingAuth[email];
+      if (!user) return sendJSON(res, 401, { error: 'Пользователь не найден.' });
       const sid = crypto.randomBytes(24).toString('hex');
       if (!db.sessions) db.sessions = {};
       db.sessions[sid] = { userId: user.id, createdAt: nowISO() };
       saveDB(db);
       res.setHeader('Set-Cookie', `sf_session=${sid}; HttpOnly; Path=/; SameSite=Lax; Max-Age=2592000`);
-      return sendJSON(res, 200, { user: { id: user.id, username: user.username, role: user.role } });
+      return sendJSON(res, 200, { user: { id: user.id, username: user.username, email: user.email, role: user.role } });
     }
 
     if (pathname === '/api/auth/logout' && method === 'POST') {
