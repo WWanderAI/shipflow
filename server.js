@@ -177,140 +177,14 @@ function writeDeploymentFiles(depId, htmlContent) {
 function loadDB() {
   if (fs.existsSync(DB_FILE)) {
     try {
-      return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+      const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+      if (!Array.isArray(parsed.projects)) parsed.projects = [];
+      if (!Array.isArray(parsed.deployments)) parsed.deployments = [];
+      if (!Array.isArray(parsed.apiKeys)) parsed.apiKeys = [];
+      return parsed;
     } catch {}
   }
-  const templates = getStarterTemplates();
-  const d1 = randomId('dpl');
-  const d2 = randomId('dpl');
-  const d3 = randomId('dpl');
-
-  writeDeploymentFiles(d1, templates.landing.html);
-  writeDeploymentFiles(d2, templates.portfolio.html);
-  writeDeploymentFiles(d3, templates.counter.html);
-
-  const initial = {
-    projects: [
-      {
-        id: 'prj_novacloud',
-        name: 'novacloud-web',
-        slug: 'novacloud-web',
-        framework: 'Next.js',
-        repo: 'alex/novacloud-web',
-        branch: 'main',
-        buildCommand: 'npm run build',
-        outputDir: '.next',
-        rootDir: './',
-        domains: ['novacloud.shipflow.app'],
-        envVars: [
-          { key: 'NEXT_PUBLIC_API_URL', value: 'https://api.novacloud.io', env: 'Production' },
-          { key: 'ANALYTICS_KEY', value: 'sf_live_9821a', env: 'Production' }
-        ],
-        productionDeploymentId: d1,
-        hits: 1284,
-        createdAt: new Date(Date.now() - 86400000 * 6).toISOString(),
-        updatedAt: new Date(Date.now() - 3600000 * 2).toISOString()
-      },
-      {
-        id: 'prj_portfolio',
-        name: 'dev-portfolio',
-        slug: 'dev-portfolio',
-        framework: 'HTML / CSS',
-        repo: 'alex/portfolio',
-        branch: 'main',
-        buildCommand: 'none',
-        outputDir: 'dist',
-        rootDir: './',
-        domains: ['alex.shipflow.app'],
-        envVars: [],
-        productionDeploymentId: d2,
-        hits: 432,
-        createdAt: new Date(Date.now() - 86400000 * 14).toISOString(),
-        updatedAt: new Date(Date.now() - 86400000 * 1).toISOString()
-      },
-      {
-        id: 'prj_counter',
-        name: 'counter-app',
-        slug: 'counter-app',
-        framework: 'Vite',
-        repo: 'alex/counter-demo',
-        branch: 'feat/ui',
-        buildCommand: 'vite build',
-        outputDir: 'dist',
-        rootDir: './',
-        domains: ['counter.shipflow.app'],
-        envVars: [{ key: 'VITE_MODE', value: 'production', env: 'Preview' }],
-        productionDeploymentId: d3,
-        hits: 97,
-        createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-        updatedAt: new Date(Date.now() - 60000 * 40).toISOString()
-      }
-    ],
-    deployments: [
-      {
-        id: d1,
-        projectId: 'prj_novacloud',
-        status: 'Ready',
-        branch: 'main',
-        commitMessage: 'feat: обновлена секция тарифов и hero-блок',
-        commitSha: 'a4f912c',
-        author: 'alex',
-        durationMs: 4200,
-        sizeKb: 18.4,
-        createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-        logs: [
-          'Running build in fra1 (Frankfurt, DE)...',
-          'Cloning github.com/alex/novacloud-web (Branch: main, Commit: a4f912c)',
-          'Installing dependencies...',
-          'added 124 packages in 1.8s',
-          'Running "npm run build"',
-          'Compiled successfully in 1.9s',
-          'Collecting page data...',
-          'Generating static pages (4/4)',
-          'Build Completed in /shipflow/output [4.2s]',
-          'Deployment ready: /sites/novacloud-web/'
-        ]
-      },
-      {
-        id: d2,
-        projectId: 'prj_portfolio',
-        status: 'Ready',
-        branch: 'main',
-        commitMessage: 'chore: добавлен проект ShipFlow CLI',
-        commitSha: '8c11b02',
-        author: 'alex',
-        durationMs: 1100,
-        sizeKb: 6.2,
-        createdAt: new Date(Date.now() - 86400000 * 1).toISOString(),
-        logs: [
-          'Running build in fra1 (Frankfurt, DE)...',
-          'Detected static HTML/CSS site',
-          'Uploading 1 asset (6.2 KB)...',
-          'Build Completed in [1.1s]',
-          'Deployment ready: /sites/dev-portfolio/'
-        ]
-      },
-      {
-        id: d3,
-        projectId: 'prj_counter',
-        status: 'Ready',
-        branch: 'feat/ui',
-        commitMessage: 'style: улучшен контраст кнопок',
-        commitSha: 'e09d441',
-        author: 'alex',
-        durationMs: 2400,
-        sizeKb: 4.8,
-        createdAt: new Date(Date.now() - 60000 * 40).toISOString(),
-        logs: [
-          'Running build in arn1 (Stockholm, SE)...',
-          'Running "vite build"',
-          'dist/index.html   4.8 kB',
-          '✓ built in 2.40s',
-          'Deployment ready: /sites/counter-app/'
-        ]
-      }
-    ]
-  };
+  const initial = { projects: [], deployments: [], apiKeys: [] };
   saveDB(initial);
   return initial;
 }
@@ -448,6 +322,66 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/templates' && method === 'GET') {
       return sendJSON(res, 200, getStarterTemplates());
+    }
+
+    // API Keys management
+    if (pathname === '/api/keys' && method === 'GET') {
+      const list = (db.apiKeys || []).map(k => ({
+        id: k.id,
+        name: k.name,
+        prefix: k.prefix,
+        scope: k.scope || 'Full Access',
+        requests: k.requests || 0,
+        lastUsedAt: k.lastUsedAt || null,
+        createdAt: k.createdAt
+      }));
+      return sendJSON(res, 200, { keys: list });
+    }
+
+    if (pathname === '/api/keys' && method === 'POST') {
+      const body = await readBody(req);
+      const name = String(body.name || 'API Key').trim().slice(0, 60) || 'API Key';
+      const scope = String(body.scope || 'Full Access');
+      const rawKey = 'sf_live_' + crypto.randomBytes(18).toString('hex');
+      const hash = crypto.createHash('sha256').update(rawKey).digest('hex');
+      const entry = {
+        id: randomId('key'),
+        name,
+        scope,
+        prefix: rawKey.slice(0, 12) + '••••' + rawKey.slice(-4),
+        hash,
+        requests: 0,
+        lastUsedAt: null,
+        createdAt: nowISO()
+      };
+      if (!Array.isArray(db.apiKeys)) db.apiKeys = [];
+      db.apiKeys.unshift(entry);
+      saveDB(db);
+      return sendJSON(res, 201, {
+        key: { ...entry, hash: undefined },
+        secret: rawKey
+      });
+    }
+
+    const keyMatch = pathname.match(/^\/api\/keys\/([^/]+)$/);
+    if (keyMatch && method === 'DELETE') {
+      const keyId = keyMatch[1];
+      db.apiKeys = (db.apiKeys || []).filter(k => k.id !== keyId);
+      saveDB(db);
+      return sendJSON(res, 200, { deleted: true });
+    }
+
+    // Track Bearer API key usage if present
+    const authHeader = String(req.headers.authorization || '');
+    if (authHeader.startsWith('Bearer sf_live_')) {
+      const token = authHeader.slice(7).trim();
+      const hash = crypto.createHash('sha256').update(token).digest('hex');
+      const matched = (db.apiKeys || []).find(k => k.hash === hash);
+      if (matched) {
+        matched.requests = (matched.requests || 0) + 1;
+        matched.lastUsedAt = nowISO();
+        saveDB(db);
+      }
     }
 
     if (pathname === '/api/projects' && method === 'POST') {

@@ -3,222 +3,349 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ShipFlow — Платформа деплоя</title>
+<title>ShipFlow — Облачная платформа деплоя</title>
 <style>
   :root {
-    --bg: #000000;
-    --bg-elevated: #0a0a0a;
-    --bg-card: #0c0c0d;
-    --bg-hover: #141416;
-    --border: #222225;
-    --border-hover: #3f3f46;
-    --text: #fafafa;
-    --text-muted: #a1a1aa;
-    --text-dim: #71717a;
+    --bg: #070b14;
+    --bg-sidebar: #0b1120;
+    --bg-card: rgba(15, 23, 42, 0.78);
+    --bg-card-hover: rgba(23, 35, 62, 0.92);
+    --bg-input: #0a1020;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(99, 102, 241, 0.45);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent: #6366f1;
+    --accent-2: #38bdf8;
     --green: #10b981;
-    --blue: #3b82f6;
-    --red: #ef4444;
     --amber: #f59e0b;
-    --radius: 10px;
+    --red: #f43f5e;
+    --radius: 14px;
+    --radius-sm: 10px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 14px; line-height: 1.5; min-height: 100vh; }
+  html, body {
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(99, 102, 241, 0.18), transparent 60%),
+      radial-gradient(700px 420px at 90% 0%, rgba(56, 189, 248, 0.12), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
   a { color: inherit; text-decoration: none; }
   button, input, select, textarea { font: inherit; color: inherit; }
 
-  /* Header */
-  .topbar {
-    position: sticky; top: 0; z-index: 40;
-    background: rgba(0,0,0,0.85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-  }
-  .topbar-inner {
-    max-width: 1200px; margin: 0 auto; padding: 0 20px;
-    height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; cursor: pointer; }
-  .logo { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; }
-  .slash { color: var(--text-dim); font-weight: 300; }
-  .team-pill {
-    font-size: 11px; padding: 2px 7px; border-radius: 999px;
-    background: #18181b; border: 1px solid var(--border); color: var(--text-muted);
-  }
-  .nav-tabs {
-    max-width: 1200px; margin: 0 auto; padding: 0 20px;
-    display: flex; gap: 4px; overflow-x: auto;
-  }
-  .nav-tab {
-    padding: 10px 12px; font-size: 13px; color: var(--text-muted);
-    border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; transition: .15s;
-  }
-  .nav-tab:hover { color: var(--text); }
-  .nav-tab.active { color: var(--text); border-bottom-color: var(--text); }
+  .layout { display: flex; min-height: 100vh; }
 
-  /* Layout */
-  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+  /* Sidebar */
+  .sidebar {
+    width: 248px; flex-shrink: 0;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 18px 14px; gap: 18px;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 11px;
+    padding: 6px 8px; cursor: pointer;
+  }
+  .brand-name { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 11px; color: var(--text-dim); margin-top: -2px; }
+  .nav-group { display: flex; flex-direction: column; gap: 4px; }
+  .nav-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-dim); padding: 8px 10px 4px; font-weight: 600;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    color: var(--text-muted); font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: .16s; border: 1px solid transparent;
+  }
+  .nav-item:hover { background: rgba(148, 163, 184, 0.08); color: var(--text); }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.2), rgba(56, 189, 248, 0.08));
+    border-color: rgba(99, 102, 241, 0.35);
+    color: #fff;
+  }
+  .nav-ico { width: 18px; text-align: center; font-size: 15px; opacity: 0.9; }
+  .sidebar-footer {
+    margin-top: auto; padding: 12px; border-radius: var(--radius-sm);
+    background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .status-line { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--green); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+
+  /* Main */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(7, 11, 20, 0.78); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .page-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .page-sub { font-size: 12px; color: var(--text-muted); }
+  .content { padding: 24px 28px 60px; max-width: 1280px; width: 100%; }
+
+  /* Mobile nav */
+  .mobile-nav {
+    display: none; gap: 6px; padding: 10px 14px; overflow-x: auto;
+    border-bottom: 1px solid var(--border); background: var(--bg-sidebar);
+  }
+  @media (max-width: 860px) {
+    .sidebar { display: none; }
+    .mobile-nav { display: flex; }
+    .topbar { padding: 12px 16px; }
+    .content { padding: 18px 16px 60px; }
+  }
+
+  /* Helpers */
   .row { display: flex; align-items: center; gap: 10px; }
   .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .wrap { flex-wrap: wrap; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .muted { color: var(--text-muted); }
+  .dim { color: var(--text-dim); }
+  .mb-16 { margin-bottom: 16px; }
+  .mb-20 { margin-bottom: 20px; }
+  .mb-24 { margin-bottom: 24px; }
 
   /* Buttons */
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    height: 36px; padding: 0 14px; border-radius: 8px;
-    font-size: 13px; font-weight: 500; cursor: pointer;
-    border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 38px; padding: 0 15px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: rgba(30, 41, 59, 0.75); color: var(--text);
     transition: .15s; white-space: nowrap;
   }
-  .btn:hover { border-color: var(--border-hover); background: var(--bg-hover); }
-  .btn-primary { background: #fafafa; color: #000; border-color: #fafafa; }
-  .btn-primary:hover { background: #e4e4e7; border-color: #e4e4e7; }
-  .btn-danger { color: #f87171; border-color: #3f1d1d; background: #140a0a; }
-  .btn-danger:hover { border-color: #7f1d1d; background: #1f0e0e; }
-  .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+  .btn:hover { background: rgba(51, 65, 85, 0.85); border-color: rgba(148, 163, 184, 0.35); }
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #3b82f6);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.28);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-danger { color: #fda4af; border-color: rgba(244, 63, 94, 0.35); background: rgba(244, 63, 94, 0.1); }
+  .btn-danger:hover { background: rgba(244, 63, 94, 0.22); }
+  .btn-sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
 
   /* Inputs */
   .input, .select, .textarea {
-    width: 100%; background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 12px; color: var(--text); outline: none; transition: .15s;
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 9px 12px; color: var(--text); outline: none; transition: .15s;
   }
-  .input:focus, .select:focus, .textarea:focus { border-color: #52525b; }
-  .textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; min-height: 180px; resize: vertical; }
-  .search-wrap { position: relative; flex: 1; max-width: 380px; }
-  .search-wrap input { padding-left: 34px; height: 36px; }
-  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+  .textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; min-height: 150px; resize: vertical; }
 
-  /* Stats */
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .stat-card {
-    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+  /* Cards & KPI */
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; backdrop-filter: blur(10px);
   }
-  .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
-  .stat-val { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-
-  /* Project Grid */
-  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; margin-top: 16px; }
-  .project-card {
+  .card-pad { padding: 20px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .kpi {
     background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 18px; cursor: pointer; transition: border-color .15s, background .15s;
-    display: flex; flex-direction: column; gap: 14px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 6px;
+    transition: border-color .15s;
   }
-  .project-card:hover { border-color: var(--border-hover); background: #0f0f11; }
-  .prj-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .prj-icon {
-    width: 32px; height: 32px; border-radius: 50%; background: #18181b; border: 1px solid var(--border);
-    display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px;
+  .kpi:hover { border-color: var(--border-strong); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted); }
+  .kpi-ico {
+    width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(99, 102, 241, 0.14); color: #a5b4fc; font-size: 14px;
   }
-  .prj-name { font-weight: 600; font-size: 15px; }
-  .prj-url { font-size: 12px; color: var(--text-muted); }
-  .prj-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-dim); padding-top: 10px; border-top: 1px solid #18181b; }
-  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--green); }
-  .status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
-  .fw-pill { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: #18181b; border: 1px solid var(--border); color: var(--text-muted); }
+  .kpi-val { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .kpi-hint { font-size: 11.5px; color: var(--text-dim); }
 
-  /* Tables & Lists */
-  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  .card-pad { padding: 18px; }
+  /* Badges */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: rgba(148, 163, 184, 0.12); color: var(--text-muted); border: 1px solid var(--border);
+  }
+  .pill-green { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.3); }
+  .pill-blue { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.3); }
+  .pill-indigo { background: rgba(99, 102, 241, 0.14); color: #c7d2fe; border-color: rgba(99, 102, 241, 0.32); }
+
+  /* Projects Grid */
+  .prj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+  .prj-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; cursor: pointer; transition: .18s; display: flex; flex-direction: column; gap: 14px;
+  }
+  .prj-card:hover { background: var(--bg-card-hover); border-color: var(--border-strong); transform: translateY(-2px); }
+  .prj-avatar {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(56, 189, 248, 0.25));
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #fff;
+  }
+
+  /* Table / List */
   .list-row {
     display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    padding: 14px 18px; border-bottom: 1px solid #18181b; transition: background .12s;
+    padding: 14px 20px; border-bottom: 1px solid var(--border); transition: background .12s;
+    flex-wrap: wrap;
   }
   .list-row:last-child { border-bottom: none; }
-  .list-row:hover { background: var(--bg-hover); }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .list-row:hover { background: rgba(148, 163, 184, 0.04); }
 
-  /* Preview Frame */
-  .detail-grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
-  @media (max-width: 860px) { .detail-grid { grid-template-columns: 1fr; } }
-  .preview-box {
-    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #09090b;
+  /* Empty State */
+  .empty {
+    padding: 44px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
-  .preview-bar {
-    height: 32px; background: #111113; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 11px; color: var(--text-muted);
+  .empty-ico {
+    width: 52px; height: 52px; border-radius: 16px;
+    background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(99, 102, 241, 0.28);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
   }
-  .preview-iframe { width: 100%; height: 240px; border: none; background: #09090b; display: block; }
 
-  /* Logs */
-  .terminal {
-    background: #050505; border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px; line-height: 1.7; color: #d4d4d8; overflow-x: auto; max-height: 440px; overflow-y: auto;
+  /* Code / Terminal */
+  .code-box {
+    background: #050811; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 14px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; line-height: 1.65; color: #cbd5e1; overflow-x: auto; white-space: pre-wrap; word-break: break-all;
   }
   .log-line { display: flex; gap: 12px; }
-  .log-num { color: #52525b; user-select: none; min-width: 24px; text-align: right; }
+  .log-num { color: #475569; min-width: 22px; text-align: right; user-select: none; }
+
+  /* Secret Banner */
+  .secret-banner {
+    background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.38);
+    border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px;
+  }
+
+  /* Detail Grid */
+  .detail-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+  .preview-box { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #050811; }
+  .preview-bar {
+    height: 36px; background: #0f172a; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 12px;
+  }
+  .preview-iframe { width: 100%; height: 280px; border: none; background: #050811; display: block; }
+
+  /* Subtabs */
+  .subtabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  .subtab {
+    padding: 7px 14px; border-radius: 999px; font-size: 13px; color: var(--text-muted);
+    cursor: pointer; border: 1px solid transparent; transition: .15s;
+  }
+  .subtab:hover { color: var(--text); background: rgba(148, 163, 184, 0.08); }
+  .subtab.active { color: #fff; background: rgba(99, 102, 241, 0.22); border-color: rgba(99, 102, 241, 0.4); }
+
+  /* Chart */
+  .bar-track { height: 10px; background: rgba(30, 41, 59, 0.9); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #38bdf8); border-radius: 999px; transition: width .35s ease; }
 
   /* Modal */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
-    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 18px;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    width: 100%; max-width: 640px; background: #0c0c0d; border: 1px solid var(--border);
-    border-radius: 14px; overflow: hidden; max-height: 90vh; display: flex; flex-direction: column;
+    width: 100%; max-width: 600px; background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 16px; overflow: hidden; max-height: 92vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
   }
   .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
   .modal-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
   .modal-foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
-  .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
 
   .tpl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 520px) { .tpl-grid { grid-template-columns: 1fr; } }
   .tpl-btn {
-    padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #09090b;
+    padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-input);
     cursor: pointer; text-align: left; transition: .15s;
   }
-  .tpl-btn:hover { border-color: var(--border-hover); }
-  .tpl-btn.active { border-color: #fafafa; background: #18181b; }
+  .tpl-btn.active { border-color: var(--accent); background: rgba(99, 102, 241, 0.14); }
 
   /* Toast */
   .toast {
-    position: fixed; bottom: 20px; right: 20px; background: #18181b; border: 1px solid #3f3f46;
-    color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; z-index: 200;
+    position: fixed; bottom: 20px; right: 20px; background: #1e293b; border: 1px solid rgba(99, 102, 241, 0.45);
+    color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; z-index: 200;
     opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
   }
   .toast.show { opacity: 1; transform: translateY(0); }
-
-  .subtabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 20px; overflow-x: auto; }
-  .subtab { padding: 8px 12px; font-size: 13px; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; }
-  .subtab.active { color: var(--text); border-bottom-color: var(--text); }
-  .muted { color: var(--text-muted); }
-  .dim { color: var(--text-dim); }
-  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand" onclick="goHome()">
-      <span class="logo">
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="sfGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="100%" stop-color="#6366f1"/>
-            </linearGradient>
-          </defs>
-          <rect width="32" height="32" rx="8" fill="url(#sfGrad)"/>
-          <path d="M8 20.5L15.5 9L24 14.5L17.5 16.5L16 23L8 20.5Z" fill="#ffffff" fill-opacity="0.95"/>
-          <path d="M17.5 16.5L24 14.5L16 23L17.5 16.5Z" fill="#e0e7ff"/>
-        </svg>
-      </span>
-      <span>ShipFlow</span>
-      <span class="slash">/</span>
-      <span style="font-weight:500">Workspace</span>
-      <span class="team-pill">Hobby</span>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand" onclick="navigate('overview')">
+      <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+        <defs>
+          <linearGradient id="sfGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#6366f1"/>
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="9" fill="url(#sfGrad)"/>
+        <path d="M8 20.5L15.5 9L24 14.5L17.5 16.5L16 23L8 20.5Z" fill="#fff" fill-opacity="0.96"/>
+        <path d="M17.5 16.5L24 14.5L16 23L17.5 16.5Z" fill="#dbeafe"/>
+      </svg>
+      <div>
+        <div class="brand-name">ShipFlow</div>
+        <div class="brand-sub">Cloud Platform</div>
+      </div>
     </div>
-    <div class="row">
-      <button class="btn btn-primary btn-sm" onclick="openNewProjectModal()">+ Новый проект</button>
-    </div>
-  </div>
-  <nav class="nav-tabs" id="mainNav">
-    <div class="nav-tab active" data-tab="overview" onclick="switchMainTab('overview')">Обзор</div>
-    <div class="nav-tab" data-tab="deployments" onclick="switchMainTab('deployments')">Деплои</div>
-    <div class="nav-tab" data-tab="analytics" onclick="switchMainTab('analytics')">Аналитика</div>
-  </nav>
-</header>
 
-<main class="container" id="app"></main>
+    <div class="nav-group">
+      <div class="nav-label">Управление</div>
+      <div class="nav-item active" data-nav="overview" onclick="navigate('overview')"><span class="nav-ico">◈</span>Обзор</div>
+      <div class="nav-item" data-nav="projects" onclick="navigate('projects')"><span class="nav-ico">◫</span>Проекты</div>
+      <div class="nav-item" data-nav="deployments" onclick="navigate('deployments')"><span class="nav-ico">⚡</span>Деплои</div>
+      <div class="nav-item" data-nav="analytics" onclick="navigate('analytics')"><span class="nav-ico">▤</span>Аналитика</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Разработчику</div>
+      <div class="nav-item" data-nav="keys" onclick="navigate('keys')"><span class="nav-ico">⚿</span>API Ключи</div>
+      <div class="nav-item" data-nav="domains" onclick="navigate('domains')"><span class="nav-ico">◎</span>Домены</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="status-line"><span class="pulse"></span>Все системы работают</div>
+      <div class="dim" style="margin-top:4px">Домен: <span class="mono muted">*.shipflow.dpdns.org</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <div class="page-title" id="pageTitle">Обзор</div>
+        <div class="page-sub" id="pageSub">Сводка по вашим проектам, деплоям и API ключам</div>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm" onclick="refreshAll()">↻ Обновить</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('newProjectModal')">+ Новый проект</button>
+      </div>
+    </header>
+
+    <div class="mobile-nav" id="mobileNav">
+      <button class="btn btn-sm" data-nav="overview" onclick="navigate('overview')">Обзор</button>
+      <button class="btn btn-sm" data-nav="projects" onclick="navigate('projects')">Проекты</button>
+      <button class="btn btn-sm" data-nav="deployments" onclick="navigate('deployments')">Деплои</button>
+      <button class="btn btn-sm" data-nav="analytics" onclick="navigate('analytics')">Аналитика</button>
+      <button class="btn btn-sm" data-nav="keys" onclick="navigate('keys')">API Ключи</button>
+      <button class="btn btn-sm" data-nav="domains" onclick="navigate('domains')">Домены</button>
+    </div>
+
+    <main class="content" id="app"></main>
+  </div>
+</div>
 
 <!-- New Project Modal -->
 <div class="modal-backdrop" id="newProjectModal">
@@ -229,38 +356,38 @@
     </div>
     <div class="modal-body">
       <div class="field">
-        <label>Название проекта</label>
-        <input class="input" id="npName" placeholder="my-awesome-site">
+        <label>Название проекта (станет поддоменом .shipflow.dpdns.org)</label>
+        <input class="input" id="npName" placeholder="например: my-site">
       </div>
       <div class="field">
         <label>Фреймворк</label>
         <select class="select" id="npFramework">
-          <option value="Next.js">Next.js</option>
+          <option value="HTML / CSS">HTML / CSS</option>
           <option value="Vite">Vite</option>
           <option value="React">React</option>
-          <option value="HTML / CSS">HTML / CSS</option>
+          <option value="Next.js">Next.js</option>
         </select>
       </div>
       <div class="field">
-        <label>Стартовый шаблон</label>
+        <label>Готовый шаблон</label>
         <div class="tpl-grid">
           <button class="tpl-btn active" data-tpl="landing" onclick="selectTemplate('landing')">
-            <div style="font-weight:600;font-size:12px">SaaS Лендинг</div>
-            <div class="dim" style="font-size:11px">Hero + сетка карточек</div>
+            <div style="font-weight:600;font-size:12.5px">SaaS Лендинг</div>
+            <div class="dim" style="font-size:11px">Hero + карточки</div>
           </button>
           <button class="tpl-btn" data-tpl="portfolio" onclick="selectTemplate('portfolio')">
-            <div style="font-weight:600;font-size:12px">Портфолио</div>
+            <div style="font-weight:600;font-size:12.5px">Портфолио</div>
             <div class="dim" style="font-size:11px">Резюме и проекты</div>
           </button>
           <button class="tpl-btn" data-tpl="counter" onclick="selectTemplate('counter')">
-            <div style="font-weight:600;font-size:12px">Счётчик JS</div>
+            <div style="font-weight:600;font-size:12.5px">Счётчик JS</div>
             <div class="dim" style="font-size:11px">Интерактивное демо</div>
           </button>
         </div>
       </div>
       <div class="field">
-        <label>HTML код (необязательно — можно вставить свой сайт)</label>
-        <textarea class="textarea" id="npHtml" placeholder="Оставьте пустым для использования выбранного шаблона..."></textarea>
+        <label>Свой HTML код (необязательно)</label>
+        <textarea class="textarea" id="npHtml" placeholder="Оставьте пустым для выбранного шаблона..."></textarea>
       </div>
     </div>
     <div class="modal-foot">
@@ -278,22 +405,41 @@
       <button class="btn btn-sm" onclick="closeModal('redeployModal')">✕</button>
     </div>
     <div class="modal-body">
-      <div class="field">
-        <label>Сообщение коммита</label>
-        <input class="input" id="rdCommit" placeholder="feat: обновление главной страницы">
-      </div>
-      <div class="field">
-        <label>Ветка</label>
-        <input class="input" id="rdBranch" value="main">
-      </div>
-      <div class="field">
-        <label>Новый HTML (оставьте пустым чтобы пересобрать текущий)</label>
-        <textarea class="textarea" id="rdHtml" placeholder="Вставьте обновлённый index.html..."></textarea>
-      </div>
+      <div class="field"><label>Комментарий к релизу</label><input class="input" id="rdCommit" placeholder="feat: обновление сайта"></div>
+      <div class="field"><label>Ветка</label><input class="input" id="rdBranch" value="main"></div>
+      <div class="field"><label>Новый HTML (оставьте пустым чтобы пересобрать текущий)</label><textarea class="textarea" id="rdHtml"></textarea></div>
     </div>
     <div class="modal-foot">
       <button class="btn" onclick="closeModal('redeployModal')">Отмена</button>
-      <button class="btn btn-primary" onclick="submitRedeploy()">Запустить сборку</button>
+      <button class="btn btn-primary" onclick="submitRedeploy()">Опубликовать</button>
+    </div>
+  </div>
+</div>
+
+<!-- New API Key Modal -->
+<div class="modal-backdrop" id="newKeyModal">
+  <div class="modal">
+    <div class="modal-head">
+      <strong>Создать API ключ</strong>
+      <button class="btn btn-sm" onclick="closeModal('newKeyModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Название ключа</label>
+        <input class="input" id="nkName" placeholder="например: GitHub Actions / CLI">
+      </div>
+      <div class="field">
+        <label>Уровень доступа</label>
+        <select class="select" id="nkScope">
+          <option value="Full Access">Full Access (полный доступ)</option>
+          <option value="Deploy Only">Deploy Only (только деплой)</option>
+          <option value="Read Only">Read Only (только чтение)</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('newKeyModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="submitNewKey()">Сгенерировать</button>
     </div>
   </div>
 </div>
@@ -305,12 +451,8 @@
       <strong id="logsModalTitle">Логи сборки</strong>
       <button class="btn btn-sm" onclick="closeModal('logsModal')">✕</button>
     </div>
-    <div class="modal-body">
-      <div class="terminal" id="logsModalContent"></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn" onclick="closeModal('logsModal')">Закрыть</button>
-    </div>
+    <div class="modal-body"><div class="code-box" id="logsModalContent"></div></div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('logsModal')">Закрыть</button></div>
   </div>
 </div>
 
@@ -318,15 +460,26 @@
 
 <script>
 const state = {
-  mainTab: 'overview',
+  tab: 'overview',
   selectedProjectId: null,
   projectSubTab: 'overview',
   search: '',
+  viewMode: 'grid',
   selectedTemplate: 'landing',
   overview: { stats: {}, projects: [], recentDeployments: [] },
+  keys: [],
+  lastCreatedSecret: null,
   currentProject: null,
-  currentDeployments: [],
-  templates: {}
+  currentDeployments: []
+};
+
+const TITLES = {
+  overview: ['Обзор', 'Сводка по вашим проектам, деплоям и трафику'],
+  projects: ['Проекты', 'Все ваши сайты и приложения на *.shipflow.dpdns.org'],
+  deployments: ['Деплои', 'История сборок, логи и мгновенные откаты'],
+  analytics: ['Аналитика', 'Статистика запросов и распределение трафика'],
+  keys: ['API Ключи', 'Управляйте токенами доступа для CI/CD и внешних запросов'],
+  domains: ['Домены', 'Статус привязки вашего домена shipflow.dpdns.org']
 };
 
 function toast(msg) {
@@ -340,7 +493,12 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 
+function copyText(txt, label = 'Скопировано!') {
+  navigator.clipboard?.writeText(txt).then(() => toast(label)).catch(() => toast('Не удалось скопировать'));
+}
+
 function timeAgo(iso) {
+  if (!iso) return 'никогда';
   const sec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
   if (sec < 60) return `${sec}с назад`;
   if (sec < 3600) return `${Math.floor(sec/60)}м назад`;
@@ -349,10 +507,7 @@ function timeAgo(iso) {
 }
 
 async function api(url, opts = {}) {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
-    ...opts
-  });
+  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: 'Ошибка сервера' }));
     throw new Error(err.error || 'Ошибка запроса');
@@ -360,38 +515,46 @@ async function api(url, opts = {}) {
   return res.json();
 }
 
-async function loadOverview() {
-  state.overview = await api('/api/overview');
+async function refreshAll() {
+  const [ov, ks] = await Promise.all([api('/api/overview'), api('/api/keys')]);
+  state.overview = ov;
+  state.keys = ks.keys || [];
+  if (state.selectedProjectId) {
+    const prj = await api(`/api/projects/${state.selectedProjectId}`).catch(() => null);
+    if (prj) { state.currentProject = prj.project; state.currentDeployments = prj.deployments; }
+    else { state.selectedProjectId = null; }
+  }
+  render();
+}
+
+function navigate(tab) {
+  state.selectedProjectId = null;
+  state.tab = tab;
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    el.classList.toggle('active', el.dataset.nav === tab);
+  });
+  const [t, s] = TITLES[tab] || ['ShipFlow', ''];
+  document.getElementById('pageTitle').textContent = t;
+  document.getElementById('pageSub').textContent = s;
   render();
 }
 
 async function openProject(id, subTab = 'overview') {
+  const data = await api(`/api/projects/${id}`);
   state.selectedProjectId = id;
   state.projectSubTab = subTab;
-  const data = await api(`/api/projects/${id}`);
   state.currentProject = data.project;
   state.currentDeployments = data.deployments;
+  document.getElementById('pageTitle').textContent = data.project.name;
+  document.getElementById('pageSub').textContent = `https://${data.project.slug}.shipflow.dpdns.org`;
   render();
 }
 
-function goHome() {
-  state.selectedProjectId = null;
-  state.mainTab = 'overview';
-  updateMainNav();
-  loadOverview();
-}
-
-function switchMainTab(tab) {
-  state.selectedProjectId = null;
-  state.mainTab = tab;
-  updateMainNav();
-  render();
-}
-
-function updateMainNav() {
-  document.querySelectorAll('.nav-tab').forEach(el => {
-    el.classList.toggle('active', !state.selectedProjectId && el.dataset.tab === state.mainTab);
-  });
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function selectTemplate(tpl) {
+  state.selectedTemplate = tpl;
+  document.querySelectorAll('.tpl-btn').forEach(b => b.classList.toggle('active', b.dataset.tpl === tpl));
 }
 
 function render() {
@@ -400,98 +563,77 @@ function render() {
     app.innerHTML = renderProjectDetail();
     return;
   }
-  if (state.mainTab === 'deployments') {
-    app.innerHTML = renderAllDeployments();
-    return;
-  }
-  if (state.mainTab === 'analytics') {
-    app.innerHTML = renderAnalytics();
-    return;
-  }
-  app.innerHTML = renderOverview();
+  if (state.tab === 'projects') app.innerHTML = renderProjects();
+  else if (state.tab === 'deployments') app.innerHTML = renderDeployments();
+  else if (state.tab === 'analytics') app.innerHTML = renderAnalytics();
+  else if (state.tab === 'keys') app.innerHTML = renderKeys();
+  else if (state.tab === 'domains') app.innerHTML = renderDomains();
+  else app.innerHTML = renderOverview();
 }
 
 function renderOverview() {
-  const { stats, projects } = state.overview;
-  const filtered = projects.filter(p =>
-    p.name.toLowerCase().includes(state.search.toLowerCase()) ||
-    p.framework.toLowerCase().includes(state.search.toLowerCase())
-  );
-
+  const { stats, projects, recentDeployments } = state.overview;
   return `
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Всего проектов</div>
-        <div class="stat-val">${stats.projects ?? 0}</div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-top"><span>Проекты</span><span class="kpi-ico">◫</span></div>
+        <div class="kpi-val">${stats.projects ?? 0}</div>
+        <div class="kpi-hint">Активных сайтов в облаке</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Успешных деплоев</div>
-        <div class="stat-val">${stats.readyDeployments ?? 0}</div>
+      <div class="kpi">
+        <div class="kpi-top"><span>Успешные деплои</span><span class="kpi-ico">⚡</span></div>
+        <div class="kpi-val">${stats.readyDeployments ?? 0}</div>
+        <div class="kpi-hint">Готовы к трафику</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Просмотры сайтов</div>
-        <div class="stat-val">${stats.totalHits ?? 0}</div>
+      <div class="kpi">
+        <div class="kpi-top"><span>Запросы</span><span class="kpi-ico">▤</span></div>
+        <div class="kpi-val">${stats.totalHits ?? 0}</div>
+        <div class="kpi-hint">Всего переходов на сайты</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Статус сети Edge</div>
-        <div class="stat-val" style="color:var(--green);font-size:18px;margin-top:4px">● Online</div>
+      <div class="kpi">
+        <div class="kpi-top"><span>API Ключи</span><span class="kpi-ico">⚿</span></div>
+        <div class="kpi-val">${state.keys.length}</div>
+        <div class="kpi-hint">Активных токенов доступа</div>
       </div>
     </div>
 
-    <div class="between">
-      <div class="search-wrap">
-        <span class="search-icon">⌕</span>
-        <input class="input" placeholder="Поиск проектов..." value="${escapeHtml(state.search)}" oninput="state.search=this.value;render()">
-      </div>
+    <div class="between mb-16">
+      <h2 style="font-size:16px;font-weight:700">Ваши проекты</h2>
       <div class="row">
-        <button class="btn" onclick="loadOverview()">↻ Обновить</button>
-        <button class="btn btn-primary" onclick="openNewProjectModal()">Добавить новый...</button>
+        <button class="btn btn-sm" onclick="navigate('keys')">Управлять API ключами</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('newProjectModal')">+ Создать проект</button>
       </div>
     </div>
 
-    <div class="projects-grid">
-      ${filtered.length ? filtered.map(p => `
-        <div class="project-card" onclick="openProject('${p.id}')">
-          <div class="prj-head">
-            <div class="row">
-              <div class="prj-icon">${escapeHtml(p.name.slice(0,2).toUpperCase())}</div>
-              <div>
-                <div class="prj-name">${escapeHtml(p.name)}</div>
-                <div class="prj-url">${escapeHtml(p.domains?.[0] || (p.slug + '.shipflow.dpdns.org'))}</div>
-              </div>
-            </div>
-            <span class="fw-pill">${escapeHtml(p.framework)}</span>
-          </div>
-          <div style="font-size:13px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-            ${escapeHtml(p.latestDeployment?.commitMessage || 'Initial deployment')}
-          </div>
-          <div class="prj-meta">
-            <span class="status-badge"><span class="status-dot"></span>Ready · ${timeAgo(p.updatedAt)}</span>
-            <span class="mono">${p.hits || 0} хитов</span>
-          </div>
+    ${projects.length ? `
+      <div class="prj-grid mb-24">
+        ${projects.slice(0, 6).map(renderProjectCard).join('')}
+      </div>
+    ` : `
+      <div class="card mb-24">
+        <div class="empty">
+          <div class="empty-ico">🚀</div>
+          <div style="font-size:16px;font-weight:700">Пока нет проектов</div>
+          <div class="muted" style="max-width:420px">Создайте свой первый сайт — он мгновенно получит рабочий адрес <span class="mono">https://имя.shipflow.dpdns.org</span></div>
+          <button class="btn btn-primary" onclick="openModal('newProjectModal')">+ Создать первый проект</button>
         </div>
-      `).join('') : `<div class="card card-pad muted">Проекты не найдены. Создайте первый проект кнопкой «+ Новый проект».</div>`}
-    </div>
-  `;
-}
+      </div>
+    `}
 
-function renderAllDeployments() {
-  const deps = state.overview.recentDeployments || [];
-  return `
-    <div class="between" style="margin-bottom:16px">
-      <h2 style="font-size:18px;font-weight:600">Все деплои</h2>
-      <button class="btn btn-sm" onclick="loadOverview()">↻ Обновить</button>
+    <div class="between mb-16">
+      <h2 style="font-size:16px;font-weight:700">Последние деплои</h2>
+      <button class="btn btn-sm" onclick="navigate('deployments')">Все деплои →</button>
     </div>
     <div class="card">
-      ${deps.map(d => `
+      ${recentDeployments.length ? recentDeployments.slice(0, 5).map(d => `
         <div class="list-row">
           <div>
-            <div class="row" style="gap:8px">
-              <span class="status-dot"></span>
+            <div class="row wrap" style="gap:8px">
+              <span class="pill pill-green">● Ready</span>
               <strong style="cursor:pointer" onclick="openProject('${d.projectId}')">${escapeHtml(d.projectName)}</strong>
-              <span class="fw-pill mono">${escapeHtml(d.branch)}</span>
+              <span class="pill mono">${escapeHtml(d.branch)}</span>
             </div>
-            <div class="dim" style="font-size:12px;margin-top:2px">${escapeHtml(d.commitMessage)} · ${escapeHtml(d.commitSha)}</div>
+            <div class="dim" style="font-size:12px;margin-top:4px">${escapeHtml(d.commitMessage)} · ${timeAgo(d.createdAt)}</div>
           </div>
           <div class="row">
             <span class="dim mono">${(d.durationMs/1000).toFixed(1)}s</span>
@@ -499,34 +641,224 @@ function renderAllDeployments() {
             <a class="btn btn-sm" href="/deployments/${d.id}/" target="_blank">Открыть ↗</a>
           </div>
         </div>
-      `).join('')}
+      `).join('') : `<div class="card-pad muted">История деплоев пока пуста.</div>`}
+    </div>
+  `;
+}
+
+function renderProjectCard(p) {
+  const domain = p.domains?.[0] || `${p.slug}.shipflow.dpdns.org`;
+  return `
+    <div class="prj-card" onclick="openProject('${p.id}')">
+      <div class="between">
+        <div class="row">
+          <div class="prj-avatar">${escapeHtml(p.name.slice(0,2).toUpperCase())}</div>
+          <div>
+            <div style="font-weight:700;font-size:15px">${escapeHtml(p.name)}</div>
+            <div class="mono dim" style="font-size:11.5px">${escapeHtml(domain)}</div>
+          </div>
+        </div>
+        <span class="pill pill-indigo">${escapeHtml(p.framework)}</span>
+      </div>
+      <div class="muted" style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+        ${escapeHtml(p.latestDeployment?.commitMessage || 'Готов к работе')}
+      </div>
+      <div class="between" style="padding-top:10px;border-top:1px solid var(--border);font-size:12px">
+        <span class="pill pill-green">● Live · ${timeAgo(p.updatedAt)}</span>
+        <span class="mono muted">${p.hits || 0} хитов</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderProjects() {
+  const filtered = (state.overview.projects || []).filter(p =>
+    p.name.toLowerCase().includes(state.search.toLowerCase()) ||
+    p.framework.toLowerCase().includes(state.search.toLowerCase())
+  );
+  return `
+    <div class="between mb-20">
+      <input class="input" style="max-width:340px" placeholder="Поиск по названию или фреймворку..." value="${escapeHtml(state.search)}" oninput="state.search=this.value;render()">
+      <div class="row">
+        <button class="btn btn-sm ${state.viewMode==='grid'?'btn-primary':''}" onclick="state.viewMode='grid';render()">Сетка</button>
+        <button class="btn btn-sm ${state.viewMode==='list'?'btn-primary':''}" onclick="state.viewMode='list';render()">Список</button>
+      </div>
+    </div>
+    ${!filtered.length ? `
+      <div class="card"><div class="empty"><div class="empty-ico">◫</div><div class="muted">Проекты не найдены</div><button class="btn btn-primary" onclick="openModal('newProjectModal')">+ Создать проект</button></div></div>
+    ` : state.viewMode === 'grid' ? `
+      <div class="prj-grid">${filtered.map(renderProjectCard).join('')}</div>
+    ` : `
+      <div class="card">
+        ${filtered.map(p => `
+          <div class="list-row" style="cursor:pointer" onclick="openProject('${p.id}')">
+            <div class="row">
+              <div class="prj-avatar">${escapeHtml(p.name.slice(0,2).toUpperCase())}</div>
+              <div>
+                <strong>${escapeHtml(p.name)}</strong>
+                <div class="mono dim">${escapeHtml(p.domains?.[0] || (p.slug+'.shipflow.dpdns.org'))}</div>
+              </div>
+            </div>
+            <div class="row">
+              <span class="pill pill-indigo">${escapeHtml(p.framework)}</span>
+              <span class="mono muted">${p.hits || 0} хитов</span>
+              <span class="pill pill-green">● Live</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `}
+  `;
+}
+
+function renderDeployments() {
+  const deps = state.overview.recentDeployments || [];
+  return `
+    <div class="card">
+      ${deps.length ? deps.map(d => `
+        <div class="list-row">
+          <div>
+            <div class="row wrap" style="gap:8px">
+              <span class="pill pill-green">● Ready</span>
+              <strong style="cursor:pointer" onclick="openProject('${d.projectId}')">${escapeHtml(d.projectName)}</strong>
+              <span class="pill mono">${escapeHtml(d.id)}</span>
+              <span class="pill pill-blue mono">${escapeHtml(d.branch)}</span>
+            </div>
+            <div class="dim" style="font-size:12px;margin-top:4px">${escapeHtml(d.commitMessage)} · ${d.sizeKb} KB · ${timeAgo(d.createdAt)}</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm" onclick='showLogs(${JSON.stringify(d.id)}, ${JSON.stringify(d.logs)})'>Логи</button>
+            <a class="btn btn-sm" href="/deployments/${d.id}/" target="_blank">Открыть ↗</a>
+          </div>
+        </div>
+      `).join('') : `<div class="empty"><div class="empty-ico">⚡</div><div class="muted">Деплоев пока нет</div></div>`}
     </div>
   `;
 }
 
 function renderAnalytics() {
   const projects = state.overview.projects || [];
+  const totalHits = projects.reduce((s, p) => s + (p.hits || 0), 0);
   const maxHits = Math.max(1, ...projects.map(p => p.hits || 0));
+  const avgBuild = (state.overview.recentDeployments || []).length
+    ? ((state.overview.recentDeployments.reduce((s, d) => s + d.durationMs, 0) / state.overview.recentDeployments.length) / 1000).toFixed(1)
+    : '0.0';
+
   return `
-    <div class="between" style="margin-bottom:16px">
-      <h2 style="font-size:18px;font-weight:600">Аналитика трафика</h2>
-      <span class="dim" style="font-size:12px">Считаются реальные переходы на /sites/&lt;slug&gt;/</span>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-top"><span>Всего запросов</span><span class="kpi-ico">↗</span></div><div class="kpi-val">${totalHits}</div></div>
+      <div class="kpi"><div class="kpi-top"><span>Средняя сборка</span><span class="kpi-ico">⏱</span></div><div class="kpi-val">${avgBuild}s</div></div>
+      <div class="kpi"><div class="kpi-top"><span>Доступность</span><span class="kpi-ico">✓</span></div><div class="kpi-val" style="color:var(--green)">99.9%</div></div>
+      <div class="kpi"><div class="kpi-top"><span>Активных ключей</span><span class="kpi-ico">⚿</span></div><div class="kpi-val">${state.keys.length}</div></div>
     </div>
-    <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px">
-      ${projects.map(p => {
-        const pct = Math.max(3, Math.round(((p.hits || 0) / maxHits) * 100));
-        return `
+    <div class="card card-pad">
+      <div class="between mb-16">
+        <strong style="font-size:15px">Трафик по проектам</strong>
+        <span class="dim" style="font-size:12px">Реальные HTTP-запросы к сайтам</span>
+      </div>
+      ${projects.length ? `
+        <div style="display:flex;flex-direction:column;gap:16px">
+          ${projects.map(p => {
+            const pct = Math.max(4, Math.round(((p.hits || 0) / maxHits) * 100));
+            return `
+              <div>
+                <div class="between" style="margin-bottom:6px;font-size:13px">
+                  <div class="row"><strong>${escapeHtml(p.name)}</strong><span class="mono dim">${escapeHtml(p.slug)}.shipflow.dpdns.org</span></div>
+                  <span class="mono muted">${p.hits || 0} запросов</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : `<div class="muted">Создайте хотя бы один проект, чтобы видеть статистику трафика.</div>`}
+    </div>
+  `;
+}
+
+function renderKeys() {
+  const host = window.location.origin;
+  const exampleCurl = `curl -X POST ${host}/api/projects \\
+  -H "Authorization: Bearer ${state.lastCreatedSecret || 'sf_live_ВАШ_КЛЮЧ'}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"name":"demo-site","framework":"HTML / CSS","template":"landing"}'`;
+
+  return `
+    ${state.lastCreatedSecret ? `
+      <div class="secret-banner">
+        <div class="between mb-16" style="margin-bottom:8px">
+          <strong style="color:#6ee7b7">✓ Новый API ключ создан — скопируйте его сейчас!</strong>
+          <button class="btn btn-sm" onclick="copyText('${state.lastCreatedSecret}', 'API ключ скопирован!')">Копировать</button>
+        </div>
+        <div class="code-box" style="color:#6ee7b7">${escapeHtml(state.lastCreatedSecret)}</div>
+        <div class="dim" style="font-size:11.5px;margin-top:6px">В целях безопасности полный ключ больше не будет показан после обновления страницы.</div>
+      </div>
+    ` : ''}
+
+    <div class="between mb-16">
+      <div class="muted" style="font-size:13px">Используйте API ключи для автоматического деплоя через curl, ботов или GitHub Actions.</div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('newKeyModal')">+ Создать API ключ</button>
+    </div>
+
+    <div class="card mb-24">
+      ${state.keys.length ? state.keys.map(k => `
+        <div class="list-row">
           <div>
-            <div class="between" style="margin-bottom:6px;font-size:13px">
-              <strong>${escapeHtml(p.name)}</strong>
-              <span class="mono muted">${p.hits || 0} запросов</span>
+            <div class="row wrap" style="gap:8px">
+              <strong>${escapeHtml(k.name)}</strong>
+              <span class="pill pill-indigo">${escapeHtml(k.scope)}</span>
+              <span class="mono muted">${escapeHtml(k.prefix)}</span>
             </div>
-            <div style="height:10px;background:#18181b;border-radius:999px;overflow:hidden">
-              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#3b82f6,#10b981);border-radius:999px"></div>
+            <div class="dim" style="font-size:12px;margin-top:4px">
+              Создан: ${timeAgo(k.createdAt)} · Использован: ${timeAgo(k.lastUsedAt)} · Запросов: ${k.requests || 0}
             </div>
           </div>
-        `;
-      }).join('')}
+          <button class="btn btn-sm btn-danger" onclick="revokeKey('${k.id}')">Отозвать</button>
+        </div>
+      `).join('') : `
+        <div class="empty">
+          <div class="empty-ico">⚿</div>
+          <div style="font-weight:700">API ключей пока нет</div>
+          <div class="muted">Создайте первый токен для программного деплоя в ShipFlow.</div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('newKeyModal')">+ Создать API ключ</button>
+        </div>
+      `}
+    </div>
+
+    <div class="card card-pad">
+      <div class="between mb-16">
+        <strong>Пример деплоя через API</strong>
+        <button class="btn btn-sm" onclick='copyText(${JSON.stringify(exampleCurl)}, "Команда curl скопирована!")'>Копировать curl</button>
+      </div>
+      <div class="code-box">${escapeHtml(exampleCurl)}</div>
+    </div>
+  `;
+}
+
+function renderDomains() {
+  return `
+    <div class="card card-pad mb-20">
+      <div class="between mb-16">
+        <div>
+          <strong style="font-size:16px">shipflow.dpdns.org</strong>
+          <div class="muted" style="font-size:12.5px">Основной домен панели управления ShipFlow</div>
+        </div>
+        <span class="pill pill-green">● SSL активен</span>
+      </div>
+      <div class="between" style="padding-top:14px;border-top:1px solid var(--border)">
+        <div>
+          <strong style="font-size:15px">*.shipflow.dpdns.org</strong>
+          <div class="muted" style="font-size:12.5px">Wildcard — автоматически раздаёт все новые проекты</div>
+        </div>
+        <span class="pill pill-blue">CNAME → shipflow-rmnx.onrender.com</span>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <strong style="display:block;margin-bottom:10px">Как это работает</strong>
+      <div class="muted" style="font-size:13px">
+        Когда вы создаёте проект с именем <span class="mono">my-app</span>, ShipFlow автоматически закрепляет за ним адрес
+        <span class="mono" style="color:#7dd3fc">https://my-app.shipflow.dpdns.org</span> и начинает отдавать его напрямую по заголовку <span class="mono">Host</span>.
+      </div>
     </div>
   `;
 }
@@ -534,58 +866,58 @@ function renderAnalytics() {
 function renderProjectDetail() {
   const p = state.currentProject;
   const deps = state.currentDeployments;
-  const prodDep = deps.find(d => d.id === p.productionDeploymentId) || deps[0];
   const liveUrl = `/sites/${p.slug}/`;
+  const publicUrl = `https://${p.slug}.shipflow.dpdns.org`;
 
-  let tabBody = '';
+  let body = '';
   if (state.projectSubTab === 'overview') {
-    tabBody = `
+    body = `
       <div class="detail-grid">
         <div class="preview-box">
           <div class="preview-bar">
-            <span class="mono">${escapeHtml(p.slug)}.shipflow.dpdns.org</span>
-            <a href="${liveUrl}" target="_blank" style="color:var(--text)">Открыть ↗</a>
+            <span class="mono muted">${escapeHtml(p.slug)}.shipflow.dpdns.org</span>
+            <a href="${liveUrl}" target="_blank" style="color:#7dd3fc">Открыть ↗</a>
           </div>
           <iframe class="preview-iframe" src="${liveUrl}" sandbox="allow-scripts allow-same-origin"></iframe>
         </div>
         <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px">
           <div class="between">
             <div>
-              <div class="dim" style="font-size:12px">Продакшн URL</div>
-              <a href="${liveUrl}" target="_blank" class="mono" style="color:#60a5fa">${liveUrl} ↗</a>
+              <div class="dim" style="font-size:11.5px">Публичный адрес</div>
+              <a href="${publicUrl}" target="_blank" class="mono" style="color:#7dd3fc">${escapeHtml(publicUrl)} ↗</a>
             </div>
-            <span class="status-badge"><span class="status-dot"></span>Ready</span>
+            <span class="pill pill-green">● Live</span>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-            <div><div class="dim" style="font-size:12px">Ветка</div><div class="mono">${escapeHtml(p.branch)}</div></div>
-            <div><div class="dim" style="font-size:12px">Фреймворк</div><div>${escapeHtml(p.framework)}</div></div>
-            <div><div class="dim" style="font-size:12px">Время сборки</div><div class="mono">${prodDep ? (prodDep.durationMs/1000).toFixed(1)+'s' : '—'}</div></div>
-            <div><div class="dim" style="font-size:12px">Запросы</div><div class="mono">${p.hits || 0}</div></div>
+            <div><div class="dim" style="font-size:11.5px">Фреймворк</div><div>${escapeHtml(p.framework)}</div></div>
+            <div><div class="dim" style="font-size:11.5px">Ветка</div><div class="mono">${escapeHtml(p.branch)}</div></div>
+            <div><div class="dim" style="font-size:11.5px">Запросы</div><div class="mono">${p.hits || 0}</div></div>
+            <div><div class="dim" style="font-size:11.5px">Деплоев</div><div class="mono">${deps.length}</div></div>
           </div>
-          <div class="row" style="margin-top:6px">
-            <button class="btn btn-primary" onclick="openRedeployModal()">Новый деплой</button>
-            <a class="btn" href="${liveUrl}" target="_blank">Посетить сайт</a>
+          <div class="row wrap" style="margin-top:6px">
+            <button class="btn btn-primary btn-sm" onclick="openModal('redeployModal')">+ Новый деплой</button>
+            <button class="btn btn-sm" onclick="copyText('${publicUrl}', 'Ссылка скопирована!')">Копировать ссылку</button>
+            <a class="btn btn-sm" href="${liveUrl}" target="_blank">Локальное превью ↗</a>
           </div>
         </div>
       </div>
     `;
   } else if (state.projectSubTab === 'deployments') {
-    tabBody = `
+    body = `
       <div class="card">
         ${deps.map(d => {
           const isProd = d.id === p.productionDeploymentId;
           return `
             <div class="list-row">
               <div>
-                <div class="row">
-                  <span class="status-dot"></span>
+                <div class="row wrap">
+                  <span class="pill pill-green">● Ready</span>
                   <span class="mono">${escapeHtml(d.id)}</span>
-                  ${isProd ? '<span class="fw-pill" style="color:#10b981;border-color:#065f46">Production</span>' : '<span class="fw-pill">Preview</span>'}
+                  ${isProd ? '<span class="pill pill-indigo">Production</span>' : '<span class="pill">Preview</span>'}
                 </div>
-                <div class="dim" style="font-size:12px;margin-top:2px">${escapeHtml(d.commitMessage)} · ${timeAgo(d.createdAt)}</div>
+                <div class="dim" style="font-size:12px;margin-top:4px">${escapeHtml(d.commitMessage)} · ${d.sizeKb} KB · ${timeAgo(d.createdAt)}</div>
               </div>
               <div class="row">
-                <span class="dim mono">${d.sizeKb} KB</span>
                 <button class="btn btn-sm" onclick='showLogs(${JSON.stringify(d.id)}, ${JSON.stringify(d.logs)})'>Логи</button>
                 ${!isProd ? `<button class="btn btn-sm" onclick="promoteDeployment('${d.id}')">В прод</button>` : ''}
                 <a class="btn btn-sm" href="/deployments/${d.id}/" target="_blank">↗</a>
@@ -597,47 +929,38 @@ function renderProjectDetail() {
     `;
   } else if (state.projectSubTab === 'env') {
     const vars = p.envVars || [];
-    tabBody = `
+    body = `
       <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px">
-        <div class="row">
-          <input class="input" id="envKey" placeholder="KEY (например API_URL)">
-          <input class="input" id="envVal" placeholder="VALUE">
-          <button class="btn btn-primary" onclick="addEnvVar()">Добавить</button>
+        <div class="row wrap">
+          <input class="input" style="flex:1;min-width:160px" id="envKey" placeholder="KEY (API_URL)">
+          <input class="input" style="flex:1;min-width:160px" id="envVal" placeholder="VALUE">
+          <button class="btn btn-primary btn-sm" onclick="addEnvVar()">Добавить</button>
         </div>
-        <div>
-          ${vars.length ? vars.map((v, i) => `
-            <div class="list-row" style="padding:10px 0">
-              <div class="mono"><strong>${escapeHtml(v.key)}</strong> = <span class="muted">${escapeHtml(v.value)}</span></div>
-              <button class="btn btn-sm btn-danger" onclick="removeEnvVar(${i})">Удалить</button>
-            </div>
-          `).join('') : '<div class="dim">Переменные окружения пока не добавлены.</div>'}
-        </div>
+        ${vars.length ? vars.map((v, i) => `
+          <div class="list-row" style="padding:10px 0">
+            <div class="mono"><strong>${escapeHtml(v.key)}</strong> = <span class="muted">${escapeHtml(v.value)}</span></div>
+            <button class="btn btn-sm btn-danger" onclick="removeEnvVar(${i})">Удалить</button>
+          </div>
+        `).join('') : '<div class="dim">Переменные среды пока не добавлены.</div>'}
       </div>
     `;
-  } else if (state.projectSubTab === 'settings') {
-    tabBody = `
-      <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px;max-width:600px">
+  } else {
+    body = `
+      <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px;max-width:560px">
         <div class="field"><label>Название проекта</label><input class="input" id="setName" value="${escapeHtml(p.name)}"></div>
         <div class="field"><label>Команда сборки</label><input class="input mono" id="setCmd" value="${escapeHtml(p.buildCommand || '')}"></div>
-        <div class="field"><label>Папка вывода</label><input class="input mono" id="setOut" value="${escapeHtml(p.outputDir || '')}"></div>
         <div class="between">
-          <button class="btn btn-primary" onclick="saveSettings()">Сохранить</button>
-          <button class="btn btn-danger" onclick="deleteProject('${p.id}')">Удалить проект</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSettings()">Сохранить</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')">Удалить проект</button>
         </div>
       </div>
     `;
   }
 
   return `
-    <div class="between" style="margin-bottom:14px">
-      <div class="row">
-        <button class="btn btn-sm" onclick="goHome()">← Назад</button>
-        <h2 style="font-size:20px;font-weight:600">${escapeHtml(p.name)}</h2>
-        <span class="fw-pill">${escapeHtml(p.framework)}</span>
-      </div>
-      <div class="row">
-        <button class="btn btn-primary btn-sm" onclick="openRedeployModal()">+ Деплой</button>
-      </div>
+    <div class="between mb-16">
+      <button class="btn btn-sm" onclick="navigate('projects')">← Все проекты</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('redeployModal')">+ Деплой</button>
     </div>
     <div class="subtabs">
       <div class="subtab ${state.projectSubTab==='overview'?'active':''}" onclick="state.projectSubTab='overview';render()">Обзор</div>
@@ -645,21 +968,12 @@ function renderProjectDetail() {
       <div class="subtab ${state.projectSubTab==='env'?'active':''}" onclick="state.projectSubTab='env';render()">Переменные среды</div>
       <div class="subtab ${state.projectSubTab==='settings'?'active':''}" onclick="state.projectSubTab='settings';render()">Настройки</div>
     </div>
-    ${tabBody}
+    ${body}
   `;
 }
 
-function openNewProjectModal() { document.getElementById('newProjectModal').classList.add('open'); }
-function openRedeployModal() { document.getElementById('redeployModal').classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-function selectTemplate(tpl) {
-  state.selectedTemplate = tpl;
-  document.querySelectorAll('.tpl-btn').forEach(b => b.classList.toggle('active', b.dataset.tpl === tpl));
-}
-
 async function submitNewProject() {
-  const name = document.getElementById('npName').value.trim() || 'my-site';
+  const name = document.getElementById('npName').value.trim() || 'new-site';
   const framework = document.getElementById('npFramework').value;
   const html = document.getElementById('npHtml').value;
   try {
@@ -670,45 +984,59 @@ async function submitNewProject() {
     closeModal('newProjectModal');
     document.getElementById('npName').value = '';
     document.getElementById('npHtml').value = '';
-    toast(`Проект ${res.project.name} задеплоен!`);
-    await loadOverview();
+    toast(`Проект ${res.project.name} опубликован!`);
+    await refreshAll();
     openProject(res.project.id);
-  } catch (e) {
-    toast(e.message);
-  }
+  } catch (e) { toast(e.message); }
 }
 
 async function submitRedeploy() {
-  const commitMessage = document.getElementById('rdCommit').value.trim() || 'Update from ShipFlow';
+  const commitMessage = document.getElementById('rdCommit').value.trim() || 'Update via ShipFlow';
   const branch = document.getElementById('rdBranch').value.trim() || 'main';
   const html = document.getElementById('rdHtml').value;
   try {
     await api(`/api/projects/${state.currentProject.id}/deploy`, {
-      method: 'POST',
-      body: JSON.stringify({ commitMessage, branch, html })
+      method: 'POST', body: JSON.stringify({ commitMessage, branch, html })
     });
     closeModal('redeployModal');
     document.getElementById('rdCommit').value = '';
     document.getElementById('rdHtml').value = '';
-    toast('Новый деплой успешно опубликован!');
+    toast('Новый релиз опубликован!');
     openProject(state.currentProject.id, 'overview');
-  } catch (e) {
-    toast(e.message);
-  }
+  } catch (e) { toast(e.message); }
+}
+
+async function submitNewKey() {
+  const name = document.getElementById('nkName').value.trim() || 'API Key';
+  const scope = document.getElementById('nkScope').value;
+  try {
+    const res = await api('/api/keys', { method: 'POST', body: JSON.stringify({ name, scope }) });
+    state.lastCreatedSecret = res.secret;
+    closeModal('newKeyModal');
+    document.getElementById('nkName').value = '';
+    toast('API ключ успешно создан!');
+    await refreshAll();
+  } catch (e) { toast(e.message); }
+}
+
+async function revokeKey(id) {
+  await api(`/api/keys/${id}`, { method: 'DELETE' });
+  toast('API ключ отозван');
+  refreshAll();
 }
 
 async function promoteDeployment(depId) {
   await api(`/api/deployments/${depId}/promote`, { method: 'POST' });
-  toast('Релиз отправлен в продакшн');
+  toast('Релиз отправлен в Production');
   openProject(state.currentProject.id, 'deployments');
 }
 
 function showLogs(id, logs) {
   document.getElementById('logsModalTitle').textContent = `Логи сборки · ${id}`;
-  document.getElementById('logsModalContent').innerHTML = (logs || []).map((line, i) =>
-    `<div class="log-line"><span class="log-num">${i+1}</span><span>${escapeHtml(line)}</span></div>`
+  document.getElementById('logsModalContent').innerHTML = (logs || []).map((l, i) =>
+    `<div class="log-line"><span class="log-num">${i+1}</span><span>${escapeHtml(l)}</span></div>`
   ).join('');
-  document.getElementById('logsModal').classList.add('open');
+  openModal('logsModal');
 }
 
 async function addEnvVar() {
@@ -716,9 +1044,7 @@ async function addEnvVar() {
   const value = document.getElementById('envVal').value.trim();
   if (!key) return;
   const envVars = [...(state.currentProject.envVars || []), { key, value, env: 'Production' }];
-  const res = await api(`/api/projects/${state.currentProject.id}`, {
-    method: 'PATCH', body: JSON.stringify({ envVars })
-  });
+  const res = await api(`/api/projects/${state.currentProject.id}`, { method: 'PATCH', body: JSON.stringify({ envVars }) });
   state.currentProject = res.project;
   toast('Переменная добавлена');
   render();
@@ -726,9 +1052,7 @@ async function addEnvVar() {
 
 async function removeEnvVar(idx) {
   const envVars = (state.currentProject.envVars || []).filter((_, i) => i !== idx);
-  const res = await api(`/api/projects/${state.currentProject.id}`, {
-    method: 'PATCH', body: JSON.stringify({ envVars })
-  });
+  const res = await api(`/api/projects/${state.currentProject.id}`, { method: 'PATCH', body: JSON.stringify({ envVars }) });
   state.currentProject = res.project;
   render();
 }
@@ -736,10 +1060,7 @@ async function removeEnvVar(idx) {
 async function saveSettings() {
   const name = document.getElementById('setName').value.trim();
   const buildCommand = document.getElementById('setCmd').value.trim();
-  const outputDir = document.getElementById('setOut').value.trim();
-  const res = await api(`/api/projects/${state.currentProject.id}`, {
-    method: 'PATCH', body: JSON.stringify({ name, buildCommand, outputDir })
-  });
+  const res = await api(`/api/projects/${state.currentProject.id}`, { method: 'PATCH', body: JSON.stringify({ name, buildCommand }) });
   state.currentProject = res.project;
   toast('Настройки сохранены');
   render();
@@ -748,10 +1069,11 @@ async function saveSettings() {
 async function deleteProject(id) {
   await api(`/api/projects/${id}`, { method: 'DELETE' });
   toast('Проект удалён');
-  goHome();
+  navigate('projects');
+  refreshAll();
 }
 
-loadOverview();
+refreshAll();
 </script>
 </body>
 </html>
