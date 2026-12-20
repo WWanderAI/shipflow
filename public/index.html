@@ -446,13 +446,21 @@
 
 <!-- Logs Modal -->
 <div class="modal-backdrop" id="logsModal">
-  <div class="modal">
+  <div class="modal" style="max-width:720px">
     <div class="modal-head">
-      <strong id="logsModalTitle">Логи сборки</strong>
-      <button class="btn btn-sm" onclick="closeModal('logsModal')">✕</button>
+      <div class="row" style="gap:10px">
+        <span class="pill pill-green">● Ready</span>
+        <strong id="logsModalTitle">Логи сборки</strong>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm" id="copyLogsBtn" onclick="copyCurrentLogs()">Копировать</button>
+        <button class="btn btn-sm" onclick="closeModal('logsModal')">✕</button>
+      </div>
     </div>
-    <div class="modal-body"><div class="code-box" id="logsModalContent"></div></div>
-    <div class="modal-foot"><button class="btn" onclick="closeModal('logsModal')">Закрыть</button></div>
+    <div class="modal-body" style="padding:16px">
+      <div class="code-box" id="logsModalContent" style="padding:14px 16px;background:#040711;border-color:rgba(99,102,241,0.28)"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-sm" onclick="closeModal('logsModal')">Закрыть</button></div>
   </div>
 </div>
 
@@ -1042,11 +1050,34 @@ async function promoteDeployment(depId) {
   openProject(state.currentProject.id, 'deployments');
 }
 
+let currentLogsText = '';
+function copyCurrentLogs() {
+  if (!currentLogsText) return;
+  copyText(currentLogsText, 'Логи скопированы!');
+}
+
 function showLogs(id, logs) {
+  const arr = logs || [];
+  currentLogsText = arr.join('\n');
   document.getElementById('logsModalTitle').textContent = `Логи сборки · ${id}`;
-  document.getElementById('logsModalContent').innerHTML = (logs || []).map((l, i) =>
-    `<div class="log-line"><span class="log-num">${i+1}</span><span>${escapeHtml(l)}</span></div>`
-  ).join('');
+  document.getElementById('logsModalContent').innerHTML = arr.map((l, i) => {
+    const low = String(l).toLowerCase();
+    let tag = 'INFO', tagColor = '#7dd3fc', textColor = '#cbd5e1';
+    if (low.includes('ready') || low.includes('completed') || low.includes('promoted') || low.includes('built')) {
+      tag = 'OK'; tagColor = '#6ee7b7'; textColor = '#a7f3d0';
+    } else if (low.includes('running') || low.includes('cloning') || low.includes('optimizing') || low.includes('analyzing')) {
+      tag = 'BUILD'; tagColor = '#a5b4fc'; textColor = '#e2e8f0';
+    } else if (low.includes('warn')) {
+      tag = 'WARN'; tagColor = '#fcd34d'; textColor = '#fde68a';
+    } else if (low.includes('error') || low.includes('fail')) {
+      tag = 'ERR'; tagColor = '#fda4af'; textColor = '#fecdd3';
+    }
+    return `<div class="log-line" style="padding:2px 0;align-items:baseline">
+      <span class="log-num">${i+1}</span>
+      <span style="min-width:46px;font-size:10.5px;font-weight:700;color:${tagColor};letter-spacing:0.04em">[${tag}]</span>
+      <span style="color:${textColor}">${escapeHtml(l)}</span>
+    </div>`;
+  }).join('');
   openModal('logsModal');
 }
 
