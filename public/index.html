@@ -333,15 +333,15 @@
           <input class="input" id="authPass" type="password" placeholder="••••••••" style="height:40px;background:#000000;border:1px solid #262626;border-radius:8px;padding:0 12px;color:#fff">
         </div>
 
-        <!-- Cloudflare-style verification card -->
+        <!-- ShipFlow Captcha card -->
         <div id="cfCard" onclick="toggleCfVerify()" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:8px;background:#000000;border:1px solid #262626;cursor:pointer;user-select:none">
           <div class="row" style="gap:10px">
             <span id="cfBox" style="width:20px;height:20px;border-radius:5px;border:1.5px solid #52525b;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#10b981"></span>
             <span id="cfLabel" style="font-size:12.5px;color:#d4d4d8">Подтвердите, что вы человек</span>
           </div>
           <div style="text-align:right;line-height:1.1">
-            <div style="font-size:10px;font-weight:700;color:#f59e0b">Cloudflare</div>
-            <div style="font-size:8.5px;color:#71717a">Turnstile</div>
+            <div style="font-size:10px;font-weight:700;color:#e4e4e7">ShipFlow</div>
+            <div style="font-size:8.5px;color:#71717a">Captcha</div>
           </div>
         </div>
 
@@ -1127,8 +1127,8 @@ function applyAuthModeUI() {
   document.getElementById('authUserWrap').style.display = authSetupMode ? 'block' : 'none';
   document.getElementById('authTitle').textContent = authSetupMode ? 'Регистрация в ShipFlow' : 'Вход в ShipFlow';
   document.getElementById('authSub').textContent = authSetupMode
-    ? 'Укажите логин, email, пароль и пройдите проверку Cloudflare.'
-    : 'Введите email, пароль и пройдите проверку Cloudflare.';
+    ? 'Укажите логин, email, пароль и пройдите ShipFlow Captcha.'
+    : 'Введите email, пароль и пройдите ShipFlow Captcha.';
   document.getElementById('authSubmitBtn').textContent = 'Получить код на почту';
   document.getElementById('authSwitchText').textContent = authSetupMode ? 'Уже зарегистрированы?' : 'Нет аккаунта?';
   document.getElementById('authSwitchLink').textContent = authSetupMode ? 'Войти' : 'Создать аккаунт';

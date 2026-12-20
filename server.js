@@ -543,7 +543,7 @@ const server = http.createServer(async (req, res) => {
         return sendJSON(res, 409, { error: 'Аккаунт с такой почтой уже существует. Нажмите «Войти».' });
       }
       if (!body.cfVerified) {
-        return sendJSON(res, 400, { error: 'Пройдите проверку Cloudflare.' });
+        return sendJSON(res, 400, { error: 'Пройдите ShipFlow Captcha.' });
       }
       const code = String(Math.floor(100000 + Math.random() * 900000));
       if (!db.pendingAuth) db.pendingAuth = {};
@@ -571,7 +571,7 @@ const server = http.createServer(async (req, res) => {
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
       if (!body.cfVerified) {
-        return sendJSON(res, 400, { error: 'Пройдите проверку Cloudflare.' });
+        return sendJSON(res, 400, { error: 'Пройдите ShipFlow Captcha.' });
       }
       const user = (db.users || []).find(u => (u.email || '').toLowerCase() === email || u.username.toLowerCase() === email);
       if (!user || !verifyPassword(password, user.passwordHash)) {
